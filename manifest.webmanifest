@@ -1,1 +1,29 @@
-{"name":"AS Coaching","short_name":"AS Coaching","start_url":"./","scope":"./","display":"standalone","background_color":"#0e0f12","theme_color":"#0e0f12","lang":"fr","icons":[{"src":"icones/coaching-192.png","sizes":"192x192","type":"image/png"},{"src":"icones/coaching-512.png","sizes":"512x512","type":"image/png"},{"src":"icones/coaching-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "id": "/",
+ "name": "AS Coaching",
+ "short_name": "AS Coaching",
+ "start_url": "/index.html",
+ "scope": "/index.html",
+ "display": "standalone",
+ "background_color": "#0e0f12",
+ "theme_color": "#0e0f12",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "icones/coaching-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/coaching-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/coaching-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

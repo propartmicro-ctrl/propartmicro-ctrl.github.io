@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AS Coaching</title>
 <meta name="theme-color" content="#0e0f12">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icones/coaching-192.png">
 <link rel="apple-touch-icon" href="icones/coaching-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,7 +126,7 @@ const render=()=>{
  <div class="sec" id="prof"><div class="sh"><h2>Profil</h2></div><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><div style="font-size:14px;color:var(--mut)">${esc(USER&&USER.email||'')}</div></div>
  <div style="font-size:14px;color:var(--mut)">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" id="rf">Actualiser</button><button class="bg" id="out">Se déconnecter</button></div></div></div>
- <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.21</p></main>`;
+ <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.21 b</p></main>`;
  $('nav').hidden=false;$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()};$('rf').onclick=()=>load(true)};
 const load=async loud=>{if(!sb||!USER)return;try{
  const[{data,error},p]=await Promise.all([sb.from('as_events').select('app,id,day,xp,label').eq('user_id',USER.id),sb.from('profiles').select('name').eq('id',USER.id).maybeSingle()]);
@@ -147,7 +147,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('nav a');if(!a)re
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 if(!sb){$('app').innerHTML='<p style="padding:20px">Connexion au serveur impossible. Vérifie ta connexion puis recharge la page.</p>'}
 else{sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)enter(ses.user);else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){USER=null;showAuth()}})}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* the portal only covers its own page, so each AS app stays a separate installable app */
+if('serviceWorker' in navigator){const root=new URL('./',location.href).href;navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===root).map(r=>r.unregister()))).catch(()=>{}).then(()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'})).catch(()=>{})}
 </script>
 <script>window.AS_INSTALL={name:'AS Coaching',key:'coaching',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
