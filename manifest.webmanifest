@@ -25,5 +25,11 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://propartmicro-ctrl.github.io/manifest.webmanifest"
+  }
  ]
 }
