@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icones/coaching-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="jour.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 /* AS Coaching portal: shared identity (ink #0e0f12 top, #f6f7fa ground, white cards r18, Archivo titles, Inter text) */
@@ -26,6 +27,26 @@ button{cursor:pointer}
 .hd .logo svg{display:block;width:200px;height:auto;margin-left:-10px}
 .hi{font-size:14px;color:#b9bdc9;margin-top:2px}
 .hi b{color:#fff;font-family:Archivo,sans-serif;font-size:20px;display:block;font-stretch:112%}
+.hd .logo.s svg{width:124px;margin:-12px 0 0 -8px}
+.pill{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #3a3e4a;border-radius:99px;background:none;color:#fff;font:800 14px/1 Archivo,sans-serif;white-space:nowrap;flex:none}
+.sums{margin:10px 0 0;font-size:15px;color:#dfe2ea}.sums b{color:#fff}
+.wkn{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.wkn b{font-size:14px;font-weight:600;color:#dfe2ea}
+.ar{width:44px;height:44px;border:0;background:none;color:#fff;border-radius:12px;display:grid;place-items:center}.ar:disabled{opacity:.3;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{border:0;background:#1b1d24;color:#c4c8d2;border-radius:12px;padding:7px 0 6px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px}
+.days button b{font:800 16px/1.2 Archivo,sans-serif;color:#fff}.days button.td{box-shadow:inset 0 0 0 2px #5b6070}
+.days button[aria-pressed=true]{background:#fff;color:#5b6070}.days button[aria-pressed=true] b{color:var(--ink)}
+.dots{display:flex;gap:3px;height:8px;align-items:center;margin-top:2px}.dots i{width:7px;height:7px;border-radius:50%}.dots i.o{background:none!important;box-shadow:inset 0 0 0 2px var(--c)}
+.hd :focus-visible{outline-color:#fff}
+.ses{display:block;background:var(--card);border-radius:18px;padding:12px 14px;color:inherit;text-decoration:none}
+.ses .r{display:flex;gap:12px;align-items:center}.ses img{width:42px;height:42px;border-radius:12px;flex:none}.ses .m{flex:1;min-width:0}.ses .m b{display:block;font-size:16px;line-height:1.3}.ses .m span{font-size:14px;color:var(--mut)}
+.ses p{margin:8px 0 0;font-size:14px;color:var(--mut)}.ses.no img{opacity:.45}
+.ok{color:#16773f;font-weight:700;font-size:14px;white-space:nowrap}.nd{color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
+.big{font-size:18px;font-weight:800}.card p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.b2{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:600;font-size:15px;min-height:44px;padding:0 14px;text-decoration:none;margin-top:10px}
+.gl{font-size:14px;color:var(--mut);text-align:center;margin:18px 0 0}
+.sk{height:70px;border-radius:18px;background:#e9ebf1;animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{to{opacity:.5}}
+.dk{background:var(--ink);color:#fff;border-radius:18px;padding:14px}
 .lvl{display:flex;gap:14px;align-items:center;margin-top:14px}
 .lvl .t{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:19px}
 .sub{font-size:13px;color:#b9bdc9}
@@ -51,8 +72,8 @@ button{cursor:pointer}
 .empty{color:var(--mut);font-size:14px;padding:10px 4px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;color:var(--mut);font-size:12px;font-weight:500;text-decoration:none}
-nav a.on{color:var(--ink);font-weight:700}
+nav button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;color:var(--mut);font-size:12px;font-weight:500}
+nav button[aria-current]{color:var(--ink);font-weight:700}
 .auth{max-width:420px;margin:0 auto;padding:16px}
 .auth label{display:block;font-size:14px;font-weight:600;margin-top:12px}
 .auth input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:4px;font-size:16px}
@@ -63,16 +84,16 @@ nav a.on{color:var(--ink);font-weight:700}
 .bg{border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600;min-height:48px;padding:0 16px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.bar>div{transition:none}}
+@media (prefers-reduced-motion:reduce){.bar>div{transition:none}.sk{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <nav aria-label="Navigation" id="nav" hidden><div class="in">
-<a href="#top" class="on" data-t="top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
-<a href="#sem" data-t="sem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Semaine</a>
-<a href="#apps" data-t="apps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Applis</a>
-<a href="#prof" data-t="prof"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a>
+<button type="button" data-v="jour" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Aujourd’hui</button>
+<button type="button" data-v="apps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Applis</button>
+<button type="button" data-v="prog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Progrès</button>
+<button type="button" data-v="prof"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script>/*ASHR*/
@@ -146,39 +167,89 @@ const boss=()=>{const by={};EV.forEach(e=>{const k=monday(String(e.day).slice(0,
 const ring=(lv,segs,size)=>{const r=36,c=2*Math.PI*r,tot=segs.reduce((a,s)=>a+s[1],0)||1;let o=0,arcs='';
  segs.filter(s=>s[1]>0).forEach(([col,v])=>{const L=Math.max(0,c*v/tot-(segs.filter(s=>s[1]>0).length>1?3:0));arcs+=`<circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="${L.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}" transform="rotate(-90 42 42)"/>`;o+=c*v/tot});
  return `<svg width="${size}" height="${size}" viewBox="0 0 84 84" role="img" aria-label="Niveau AS ${lv}"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#2a2d36" stroke-width="9"/>${arcs}<text x="42" y="52" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="28" fill="#fff">${lv}</text></svg>`};
-const render=()=>{
- const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),lo=75*(lv-1)*lv,hi=75*lv*(lv+1);
- const by={};EV.forEach(e=>{const k=APP_OF[e.app]||'other';by[k]=(by[k]||0)+(+e.xp||0)});
- const order=['run','lift','ride','swim','multi','hybrid','mobility','cross','fuel','mind','other'].filter(k=>by[k]);
- const segs=order.map(k=>[COL[k],by[k]]);
+/* ---------- views: today first, XP in "Progrès" ---------- */
+let V='jour',SEL=today(),WM=monday(SEL),LAST=SEL,DATA={},STATE='load',MISS=[],LOADED=0;
+const cap=s=>String(s).replace(/^./,c=>c.toUpperCase()),dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+pad(r):''):r+' min'};
+const longDay=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),wd=d=>pd(d).toLocaleDateString('fr-FR',{weekday:'long'});
+const APK={multi:'multi',run:'run',ride:'ride',swim:'swim',lift:'lift',hybrid:'hybrid',cross:'cross',mobility:'mobility',mind:'mind',fit:'fit'},appOf=k=>APPS.find(a=>a.k===APK[k])||null;
+const wkOf=m=>JOUR.week(DATA,EV,m),usual=x=>!x.opt&&!x.extra;
+const chev=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+const sesRow=x=>{const a=appOf(x.app),t=today(),late=x.st==='todo'&&x.d<t,ok=x.st==='ok',no=x.st==='skip'||late,go=x.st==='todo'&&!late&&!!a;
+ const sub=[x.min?dur(x.min):'',x.race?'Jour J':'',a?a.n:'',x.key&&!ok?'séance clé':'',x.on?'faite '+wd(x.on):''].filter(Boolean).join(' · ');
+ const st=ok?'<span class="ok">✓ Fait</span>':no?`<span class="nd">${x.opt?'':'Pas faite'}</span>`:x.d===t&&a?`<span class="go" style="color:${a.ink}">Ouvrir →</span>`:'';
+ const inner=`<div class="r"><img src="${a?a.i:'icones/coaching-192.png'}" alt=""><div class="m"><b>${esc(x.t)}</b><span>${esc(sub)}</span></div>${st}</div>${go&&x.why?`<p>${esc(x.why)}</p>`:''}`;
+ return a?`<a class="ses${no?' no':''}" href="${a.u}${go&&x.d===t?x.u:''}">${inner}</a>`:`<div class="ses">${inner}</div>`};
+const nextOf=d=>{for(let k=0,m=monday(d);k<4;k++,m=JOUR.addD(m,7)){const x=wkOf(m).items.find(x=>x.d>d&&usual(x)&&x.st==='todo');if(x)return x}return null};
+const dayName=d=>{const n=JOUR.dDiff(today(),d);return n===0?'aujourd’hui':n===1?'demain':n===-1?'hier':n>1&&n<7?wd(d):longDay(d)};
+function vJour(){const t=today(),W=wkOf(WM),L=W.items.filter(x=>x.d===SEL),P=L.filter(usual),O=L.filter(x=>x.opt&&x.st!=='ok'),X=L.filter(x=>x.extra||x.opt&&x.st==='ok'),plan=JOUR.hasPlan(DATA),G=JOUR.goal(DATA);
+ const left=P.filter(x=>x.st==='todo'&&x.d>=t),mn=left.reduce((a,x)=>a+x.min,0),done=P.filter(x=>x.st==='ok').length+X.length,rest=W.rest.includes(SEL);
+ const wait=STATE==='load'&&!LOADED,part=W.bad.map(k=>k==='multi'?'multi':k==='bike'?'ride':k).map(appOf).filter(Boolean);
+ const sum=wait?'Lecture de tes séances…':left.length?`<b>${left.length} séance${left.length>1?'s':''}</b>${done?' encore':''}${mn?' · '+dur(mn).replace(/ /g,'\u00a0'):''}`:P.some(x=>x.race)?'<b>Jour J</b>':done?`<b>${SEL===t?'Journée bouclée':done+' séance'+(done>1?'s':'')+' faite'+(done>1?'s':'')}</b>`:rest?'<b>Jour de repos</b>':P.length?'<b>Pas de séance faite</b>':'<b>Rien de prévu</b>';
+ const h=new Date().getHours(),hello=(h<5||h>=18?'Bonsoir':'Bonjour')+(NM?' '+NM:''),lv=lvOf(EV.reduce((a,e)=>a+(+e.xp||0),0));
+ const days=[...Array(7)].map((_,i)=>{const d=JOUR.addD(WM,i),I=W.items.filter(x=>x.d===d&&(!x.opt||x.st==='ok')),D=I.slice(0,4);
+  const lab=longDay(d)+' : '+(I.length?I.map(x=>x.t+(x.st==='ok'?', fait':x.st==='skip'||d<t?', pas fait':'')).join(' ; '):W.rest.includes(d)?'repos':'rien de prévu');
+  return `<button type="button" data-d="${d}" aria-pressed="${d===SEL}" class="${d===t?'td':''}" aria-label="${esc(lab)}">${'LMMJVSD'[i]}<b>${pd(d).getDate()}</b><span class="dots">${D.map(x=>`<i class="${x.st==='ok'?'':'o'}" style="--c:${x.st==='skip'||x.st==='todo'&&d<t?'#8a94a6':COL[x.app]||COL.other};background:${COL[x.app]||COL.other}"></i>`).join('')}</span></button>`}).join('');
+ const wkT=WM===monday(t)?'Cette semaine':WM===JOUR.addD(monday(t),7)?'Semaine prochaine':'Semaine du '+pd(WM).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),off=JOUR.dDiff(monday(t),WM)/7;
+ let b='';
+ if(STATE==='err'||MISS.length)b+=`<div class="card" role="status"><b>${STATE==='err'?'Connexion impossible':'Lecture incomplète'}</b><p>${LOADED?'Voici les dernières séances connues sur cet appareil.':'Tes séances n’ont pas pu être lues.'}</p><button class="b2" type="button" data-rf="1">Réessayer</button></div>`;
+ if(wait&&STATE!=='err')b+='<div class="sk"></div><div class="sk"></div>';
+ else if(LOADED){
+  b+=P.map(sesRow).join('');
+  if(!P.length&&!part.length&&plan){const n=SEL>=t?nextOf(SEL):null;b+=`<div class="card"><div class="ti big">${rest?'Jour de repos':X.length?'Rien d’autre au programme':SEL<t?'Rien n’était prévu':'Rien de prévu '+(SEL===t?'aujourd’hui':'ce jour-là')}</div><p>${rest&&SEL>=t?'Ton plan le prévoit : c’est là que ton corps assimile l’entraînement. ':''}${n?'Prochaine séance '+esc(dayName(n.d))+' : '+esc(low(n.t))+(n.min?', '+dur(n.min):'')+'.':''}</p></div>`}
+  if(!plan&&STATE!=='err')b+=start();
+  b+=part.map(a=>`<a class="ses" href="${a.u}"><div class="r"><img src="${a.i}" alt=""><div class="m"><b>${a.n}</b><span>Ouvre l’appli pour voir ta séance</span></div><span class="go" style="color:${a.ink}">Ouvrir →</span></div></a>`).join('');
+  if(X.length)b+=`<div class="sh"><h2 style="font-size:16px">${P.length?'Fait en plus':'Fait ce jour-là'}</h2></div>`+X.map(sesRow).join('');
+  if(O.length)b+=`<div class="sh"><h2 style="font-size:16px">Si tu as quelques minutes</h2></div>`+O.map(sesRow).join('')}
+ if(G&&LOADED){const j=JOUR.dDiff(t,G.d);b+=`<p class="gl"><b style="color:var(--ink)">${esc(G.n)}</b> ${j?'dans '+j+' jour'+(j>1?'s':''):'c’est aujourd’hui'}</p>`}
+ return `<header class="hd"><div class="wrap"><div class="top" style="align-items:center"><div class="logo s">${LOGO}</div><button type="button" class="pill" data-v="prog" aria-label="Niveau AS ${lv}, voir tes progrès">Niv. ${lv}</button></div>
+ <div class="hi">${esc(hello)}</div><h1 style="font-size:26px;margin-top:2px">${SEL===t?'Aujourd’hui':esc(cap(dayName(SEL)))}</h1><p class="sums" role="status">${SEL===t||JOUR.dDiff(t,SEL)<7?esc(cap(longDay(SEL)))+' · ':''}${sum}</p>
+ <div class="wkn"><button type="button" class="ar" data-w="-1" aria-label="Semaine précédente" ${off<=-4?'disabled':''}>${chev(-1)}</button><b>${wkT}</b><button type="button" class="ar" data-w="1" aria-label="Semaine suivante" ${off>=8?'disabled':''}>${chev(1)}</button></div><div class="days">${days}</div></div></header>
+ <main class="wrap"><div class="sec list" style="padding-top:14px">${b}${SEL!==t?'<button type="button" class="b2" data-d="'+t+'">Revenir à aujourd’hui</button>':''}</div></main>`}
+const low=s=>String(s).replace(/^[A-ZÀ-Ý](?=[a-zà-ÿ])/,c=>c.toLowerCase());
+/* nobody has to use every app: one is enough to fill this page */
+const start=()=>`<div class="card"><div class="ti big">Choisis ton sport</div><p>Ouvre une appli et réponds à ses questions. Tes séances s’afficheront ici chaque jour. Une seule appli suffit.</p></div>`+APPS.filter(a=>a.u&&!['fit','fuel','mind','mobility'].includes(a.k)).map(appRow).join('');
+const appRow=a=>`<a class="it" href="${a.u}"><img src="${a.i}" alt=""><div class="m"><b class="ti" style="font-size:16px">${a.n}</b><span>${esc(a.l)}</span></div><span class="go" style="color:${a.ink}">Ouvrir →</span></a>`;
+const top1=(t,s)=>`<header class="hd"><div class="wrap"><h1 style="font-size:26px">${t}</h1><p class="sums">${s}</p></div></header>`;
+const vApps=()=>top1('Tes applis','Chacune marche toute seule, avec le même compte.')+`<main class="wrap"><div class="sec list" style="padding-top:14px">${APPS.filter(a=>a.u).map(appRow).join('')}</div></main>`;
+function vProg(){const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),hi=75*lv*(lv+1),by={};EV.forEach(e=>{const k=APP_OF[e.app]||'other';by[k]=(by[k]||0)+(+e.xp||0)});
+ const order=['run','lift','ride','swim','multi','hybrid','mobility','cross','fuel','mind','other'].filter(k=>by[k]),segs=order.map(k=>[COL[k],by[k]]);
  const bo=boss(),m=monday(today()),wk={};EV.filter(e=>String(e.day)>=m).forEach(e=>{const k=APP_OF[e.app]||'other';wk[k]=(wk[k]||0)+(+e.xp||0)});
- const wtot=Object.values(wk).reduce((a,b)=>a+b,0);
- const recent=EV.slice().sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,8);
- const h=new Date().getHours(),hello=h<5||h>=18?'Bonsoir':'Bonjour';
- $('app').innerHTML=`<header class="hd" id="top"><div class="wrap"><div class="top"><div><div class="logo">${LOGO}</div><div class="hi">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}<b>${hello}${NM?' '+esc(NM):''}</b></div></div></div>
- <div class="lvl">${ring(lv,segs.length?segs:[['#2a2d36',1]],88)}<div style="flex:1;min-width:0"><div class="t">Niveau AS ${lv}</div><div class="sub">${fr(tot)} / ${fr(hi)} XP · niveau ${lv+1} dans ${fr(hi-tot)} XP</div>
- <div class="legend">${order.map(k=>`<span><i style="background:${COL[k]}"></i>${esc(NAME[k])} ${fr(by[k])}</span>`).join('')||'<span>Ta première séance lancera ton niveau.</span>'}</div></div></div></div></header>
- <main class="wrap">
- <div class="sec" style="margin-top:12px"><div class="card">${ASHR.row('bg','Teste-la ici. Elle se connecte ensuite dans chaque appli.')}</div></div>
- <div class="sec" style="margin-top:12px"><div class="card boss"><div class="row"><div class="nm">Boss de la semaine · ${esc(bo.name)}</div><div style="font-size:13px;color:var(--mut);white-space:nowrap">${bo.hp?bo.hp+' / '+bo.max+' PV':'Vaincu !'}</div></div>
- <div class="bar" role="img" aria-label="${bo.hp} points de vie sur ${bo.max}"><div style="width:${Math.round(100*bo.hp/bo.max)}%"></div></div><div class="note">${bo.hp?'Chaque séance, dans n’importe quelle appli AS, lui fait perdre des PV.':'Bravo : il reviendra plus fort lundi.'}${bo.beaten?' · '+bo.beaten+' boss vaincu'+(bo.beaten>1?'s':''):''}</div></div></div>
- <div class="sec" id="sem"><div class="sh"><h2>Cette semaine</h2><span>${fr(wtot)} XP</span></div>
+ const wtot=Object.values(wk).reduce((a,b)=>a+b,0),recent=EV.slice().sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,8);
+ return top1('Tes progrès',`Niveau AS ${lv} · ${fr(tot)} XP`)+`<main class="wrap"><div class="sec" style="padding-top:14px">
+ <div class="dk"><div class="lvl" style="margin:0">${ring(lv,segs.length?segs:[['#2a2d36',1]],88)}<div style="flex:1;min-width:0"><div class="t">Niveau AS ${lv}</div><div class="sub">Niveau ${lv+1} dans ${fr(hi-tot)} XP</div>
+ <div class="legend">${order.map(k=>`<span><i style="background:${COL[k]}"></i>${esc(NAME[k])} ${fr(by[k])}</span>`).join('')||'<span>Ta première séance lancera ton niveau.</span>'}</div></div></div></div>
+ <div class="card boss" style="margin-top:10px"><div class="row"><div class="nm">Boss de la semaine · ${esc(bo.name)}</div><div style="font-size:13px;color:var(--mut);white-space:nowrap">${bo.hp?bo.hp+' / '+bo.max+' PV':'Vaincu !'}</div></div>
+ <div class="bar" role="img" aria-label="${bo.hp} points de vie sur ${bo.max}"><div style="width:${Math.round(100*bo.hp/bo.max)}%"></div></div><div class="note">${bo.hp?'Chaque séance, dans n’importe quelle appli AS, lui fait perdre des PV.':'Bravo : il reviendra plus fort lundi.'}${bo.beaten?' · '+bo.beaten+' boss vaincu'+(bo.beaten>1?'s':''):''}</div></div>
+ <div class="sh"><h2>Cette semaine</h2><span>${fr(wtot)} XP</span></div>
  <div class="card"><div class="wk" role="img" aria-label="XP de la semaine par discipline">${wtot?Object.entries(wk).map(([k,v])=>`<div style="flex:${v};background:${COL[k]}"></div>`).join(''):'<div style="flex:1;background:#eceef3"></div>'}</div>
  <div class="legend" style="color:var(--mut)">${Object.entries(wk).map(([k,v])=>`<span><i style="background:${COL[k]}"></i>${esc(NAME[k])} ${fr(v)}</span>`).join('')||'<span>Rien encore cette semaine : le boss t’attend.</span>'}</div></div>
- <div class="sh" style="padding-top:14px"><h2 style="font-size:16px">Dernières séances</h2></div>
- <div class="list">${recent.map(e=>{const a=APPS.find(x=>x.k===(APP_OF[e.app]||'other'))||APPS[0];return `<div class="it"><img src="${a.i}" alt=""><div class="m"><b>${esc(e.label||a.n)}</b><span>${esc(a.n)} · ${pd(String(e.day).slice(0,10)).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span></div><div class="xp" style="color:${a.ink}">+${fr(e.xp)} XP</div></div>`}).join('')||'<div class="empty">Aucune séance pour l’instant. Ouvre AS Run ou AS Lift pour commencer.</div>'}</div></div>
- <div class="sec" id="apps"><div class="sh"><h2>Tes applis</h2><span>${APPS.filter(a=>a.u).length} disponibles</span></div><div class="list">
- ${APPS.map(a=>{const x=by[a.k]||0;return a.u?`<a class="it" href="${a.u}"><img src="${a.i}" alt=""><div class="m"><b class="ti" style="font-size:16px">${a.n}</b><span>${esc(a.l)}${x?' · '+fr(x)+' XP':''}</span></div><span class="go" style="color:${a.ink}">Ouvrir →</span></a>`
-   :`<div class="it"><img src="${a.i}" alt=""><div class="m"><b class="ti" style="font-size:16px">${a.n}</b><span>${esc(a.l)}${x?' · '+fr(x)+' XP déjà comptée':''}</span></div><span class="tag">Bientôt</span></div>`}).join('')}</div></div>
- <div class="sec" id="prof"><div class="sh"><h2>Profil</h2></div><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><div style="font-size:14px;color:var(--mut)">${esc(USER&&USER.email||'')}</div></div>
- <div style="font-size:14px;color:var(--mut)">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" id="rf">Actualiser</button><button class="bg" id="out">Se déconnecter</button></div></div></div>
- <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.22</p></main>`;
- ASHR.paint();$('nav').hidden=false;$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()};$('rf').onclick=()=>load(true)};
-const load=async loud=>{if(!sb||!USER)return;try{
- const[{data,error},p]=await Promise.all([sb.from('as_events').select('app,id,day,xp,label').eq('user_id',USER.id),sb.from('profiles').select('name').eq('id',USER.id).maybeSingle()]);
- if(error)throw error;EV=data||[];NM=(p&&p.data&&p.data.name)||NM;try{localStorage.setItem(CACHE,JSON.stringify({u:USER.id,EV,NM}))}catch(e){}render();if(loud)toast('À jour')}catch(e){if(loud)toast('Connexion impossible, réessaie')}};
-const showAuth=(mode='in')=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div><div class="hi"><b>Un compte, toutes tes applis</b>AS Run, AS Lift et bientôt tout l’univers AS Coaching.</div></div></header>
+ <div class="sh"><h2>Dernières séances</h2></div>
+ <div class="list">${recent.map(e=>{const a=APPS.find(x=>x.k===(/^fit-/.test(e.id)?'fit':APP_OF[e.app]))||{i:'icones/coaching-192.png',n:'Autre',ink:'#0e0f12'};return `<div class="it"><img src="${a.i}" alt=""><div class="m"><b>${esc(e.label||a.n)}</b><span>${esc(a.n)} · ${pd(String(e.day).slice(0,10)).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span></div><div class="xp" style="color:${a.ink}">+${fr(e.xp)} XP</div></div>`}).join('')||'<div class="empty">Aucune séance pour l’instant.</div>'}</div></div></main>`}
+const vProf=()=>top1('Profil',esc(USER&&USER.email||''))+`<main class="wrap"><div class="sec" style="padding-top:14px"><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><p style="margin:2px 0 0;font-size:14px">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" type="button" data-rf="1">Actualiser</button><button class="bg" type="button" id="out">Se déconnecter</button></div></div>
+ <div class="card" style="margin-top:10px">${ASHR.row('bg','Teste-la ici. Elle se connecte ensuite dans chaque appli.')}</div>
+ <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23</p></div></main>`;
+const render=()=>{if(!USER)return;const t=today();if(LAST!==t){if(SEL===LAST){SEL=t;WM=monday(t)}LAST=t}
+ const f=document.activeElement,at=f&&$('app').contains(f)?['d','w'].map(k=>f.dataset[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean):'';
+ $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():vJour();
+ ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(at){const e=$('app').querySelector(at);e&&e.focus({preventScroll:true})}
+ if($('out'))$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()}};
+const keep=()=>{try{localStorage.setItem(CACHE,JSON.stringify({u:USER.id,EV,NM,DATA}))}catch(e){}};
+let AT=0,BUSY=false;
+/* reads every table once; a table that fails keeps what this device already knew */
+const load=async loud=>{if(!sb||!USER||BUSY)return;BUSY=true;const uid=USER.id,same=()=>USER&&USER.id===uid;try{
+ const K=Object.keys(JOUR.TAB),q=[sb.from('as_events').select('app,id,day,xp,label').eq('user_id',uid),sb.from('profiles').select('name,cfg,prefs').eq('id',uid).maybeSingle(),...K.map(k=>sb.from(JOUR.TAB[k][0]).select('data').eq('user_id',uid).maybeSingle())];
+ const R=await Promise.all(q.map(x=>Promise.resolve(x).catch(error=>({error}))));if(!same())return;
+ const D={...DATA};MISS=[];
+ if(R[0].error)MISS.push('ev');else EV=R[0].data||[];
+ if(R[1].error)MISS.push('prof');else{const p=R[1].data;NM=p&&p.name||NM;D.prof=p?{cfg:p.cfg||null,wk:p.prefs&&p.prefs.wk||null}:null}
+ K.forEach((k,i)=>{const r=R[i+2];if(r.error)MISS.push(k);else{const d=r.data&&r.data.data;try{D[k]=d?JOUR.TAB[k][1](d):null}catch(e){D[k]=null}}});
+ if(MISS.length===R.length)throw Error('offline');
+ await JOUR.ready(D,()=>{if(same())render()});if(!same())return;
+ DATA=D;LOADED=1;STATE='ok';AT=Date.now();keep();render();if(loud)toast(MISS.length?'Lecture incomplète, réessaie':'À jour')}
+ catch(e){if(same()){STATE='err';MISS=[];render();if(loud)toast('Connexion impossible, réessaie')}}finally{BUSY=false}};
+const showAuth=(mode='in')=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div><div class="hi"><b>Un compte, toutes tes applis</b>Tes séances du jour, toutes applis AS confondues.</div></div></header>
  <form class="auth" id="f"><h2 style="font-size:20px;margin-top:8px">${mode==='in'?'Connexion':'Créer ton compte'}</h2>
  <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="${mode==='in'?'current-password':'new-password'}" minlength="6" required>
@@ -189,9 +260,16 @@ const showAuth=(mode='in')=>{$('nav').hidden=true;$('app').innerHTML=`<header cl
   try{const r=mode==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});if(r.error)throw r.error;
    if(mode==='up'&&!r.data.session){$('msg').style.color='#16773f';$('msg').textContent='Compte créé : confirme ton e-mail puis connecte-toi.'}}
   catch(x){$('msg').textContent=/Invalid login/i.test(x.message||'')?'E-mail ou mot de passe incorrect.':'Impossible : '+(x.message||'réessaie')}}};
-const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.u===u.id){EV=c.EV||[];NM=c.NM||''}}catch(e){}render();load()};
-document.addEventListener('click',e=>{const a=e.target.closest('nav a');if(!a)return;document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a))});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;
+ try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.u===u.id){EV=c.EV||[];NM=c.NM||'';if(c.DATA){const id=u.id;JOUR.ready(c.DATA,()=>render()).then(()=>{if(USER&&USER.id===id&&!LOADED){DATA=c.DATA;LOADED=1;render()}})}}}catch(e){}render();load()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-w],[data-rf]');if(!b||!USER)return;const x=b.dataset;
+ if(x.v){V=x.v;if(V==='jour'){SEL=today();WM=monday(SEL)}render();scrollTo(0,0)}
+ else if(x.d){SEL=x.d;WM=monday(SEL);render()}
+ else if(x.w){WM=JOUR.addD(WM,7*x.w);SEL=WM===monday(today())?today():WM;render()}
+ else load(true)});
+/* back from an app after a session: read again */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER){render();if(Date.now()-AT>5000)load()}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&USER){render();load()}});
 if(!sb){$('app').innerHTML='<p style="padding:20px">Connexion au serveur impossible. Vérifie ta connexion puis recharge la page.</p>'}
 else{sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)enter(ses.user);else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){USER=null;showAuth()}})}
 /* the portal only covers its own page, so each AS app stays a separate installable app */
