@@ -79,6 +79,7 @@ nav button[aria-current]{color:var(--ink);font-weight:700}
 .auth input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:4px;font-size:16px}
 .b1{border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;min-height:48px;padding:0 18px;width:100%;margin-top:16px}
 .lnk{background:none;border:0;color:#2546ff;font-weight:600;padding:10px 0;min-height:44px}
+.auth .ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.4;margin-top:16px}.auth .ck input{width:22px;height:22px;margin:0;flex:none}
 .msg{font-size:14px;color:#c81e3f;min-height:20px;margin-top:8px}
 .prof{display:flex;flex-direction:column;gap:10px}
 .bg{border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600;min-height:48px;padding:0 16px}
@@ -158,6 +159,9 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const APP_OF={run:'run',lift:'lift',ride:'ride',swim:'swim',multi:'multi',hybrid:'hybrid',mobility:'mobility',cross:'cross',fuel:'fuel',mind:'mind',other:'other'};
 const COL=Object.fromEntries(APPS.map(a=>[a.k,a.c]));COL.other='#8a94a6';
 const NAME=Object.fromEntries(APPS.map(a=>[a.k,a.l]));NAME.other='Autre';
+/* read before the client clears them: error of an e-mail link, and what another app asks for (../?creer, ?oubli, ?profil, ?supprimer) */
+const LINKERR=/[#&]error(_code)?=/.test(location.hash),HOME=location.origin+location.pathname;let ASKED=(location.search.match(/^\?(creer|oubli|profil|supprimer)\b/)||[])[1]||'';
+if(ASKED||LINKERR)history.replaceState(null,'',location.pathname);
 let sb=null;try{sb=window.supabase.createClient(SB_CONF.url,SB_CONF.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'qdf-auth'}})}catch(e){}
 let EV=[],USER=null,NM='',CACHE='asc_cache';
 /* the weekly boss shared by every AS app: same names, order and scaling as AS Lift and AS Run */
@@ -228,15 +232,46 @@ function vProg(){const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),hi=75*l
 const vProf=()=>top1('Profil',esc(USER&&USER.email||''))+`<main class="wrap"><div class="sec" style="padding-top:14px"><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><p style="margin:2px 0 0;font-size:14px">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" type="button" data-rf="1">Actualiser</button><button class="bg" type="button" id="out">Se déconnecter</button></div></div>
  <div class="card" style="margin-top:10px">${ASHR.row('bg','Teste-la ici. Elle se connecte ensuite dans chaque appli.')}</div>
- <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23</p></div></main>`;
-const render=()=>{if(!USER)return;const t=today();if(LAST!==t){if(SEL===LAST){SEL=t;WM=monday(t)}LAST=t}
+ <div class="card prof" style="margin-top:10px"><div><b>Tes données</b><p style="margin:2px 0 0;font-size:14px">Elles sont privées et rattachées à ton compte, pour toutes les applis AS. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="dl">Télécharger mes données</button><button class="bg" type="button" id="npO">Changer de mot de passe</button></div>
+ <button class="lnk" type="button" id="del" style="color:#b3261e;text-align:left" aria-expanded="${DEL}">Supprimer mon compte</button>
+ ${DEL?`<form id="delF"><p style="margin:0">Ton compte et toutes tes données seront effacés <b style="color:var(--ink)">dans toutes les applis AS</b> : séances, plans, réglages, badges, ligues. C’est définitif, personne ne pourra les retrouver.</p>
+ <label for="delT" style="display:block;font-size:14px;font-weight:600;margin-top:12px">Écris SUPPRIMER pour confirmer</label><input id="delT" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:4px;font-size:16px">
+ <div class="msg" id="delM" role="alert"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="delN">Annuler</button><button class="bg" type="submit" id="delY" disabled style="border-color:#b3261e;color:#b3261e">Supprimer définitivement</button></div></form>`:''}</div>
+ <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23b</p></div></main>`;
+/* ---------- account: new password, copy of the data, deletion ---------- */
+let RECOV=false,DEL=false;
+const showNew=()=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div></div></header>
+ <form class="auth" id="npf"><h2 style="font-size:20px;margin-top:8px">Nouveau mot de passe</h2><input type="email" autocomplete="username" value="${esc(USER&&USER.email||'')}" hidden>
+ <label for="np">8 caractères minimum</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+ <div class="msg" id="msg" role="alert"></div><button class="b1" type="submit" id="npB">Enregistrer</button><button class="lnk" type="button" id="npN">Garder l’ancien</button></form>`;
+ const end=()=>{RECOV=false;render()};$('npN').onclick=end;
+ $('npf').onsubmit=async e=>{e.preventDefault();$('npB').disabled=true;$('msg').textContent='';
+  try{const{error}=await sb.auth.updateUser({password:$('np').value});if(error)throw error;end();toast('Mot de passe enregistré')}catch(x){if($('npB')){$('npB').disabled=false;$('msg').textContent=frErr(x)}}}};
+const TABS=['profiles','runs','as_events',...['lift','bike','swim','multi','hybrid','mobility','cross','fuel','mind','fit'].map(k=>'as_'+k+'_profils'),'league_members','league_stats'];
+const saveData=async()=>{const b=$('dl'),uid=USER.id;b.disabled=true;try{const out={compte:{email:USER.email,cree:USER.created_at},exporte:new Date().toISOString()};
+  for(const t of TABS){const l=out[t]=[];for(let i=0;;i+=1000){let q=sb.from(t).select('*').eq(t==='profiles'?'id':'user_id',uid);if(t==='runs'||t==='as_events')q=q.order('id').order(t==='runs'?'date':'app');const{data,error}=await q.range(i,i+999);if(error)throw error;l.push(...data||[]);if((data||[]).length<1000)break}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='as-coaching-mes-donnees.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('Fichier prêt')}
+ catch(e){toast('Téléchargement impossible, réessaie')}finally{b.disabled=false}};
+/* every AS app shares this browser storage: whatever belongs to the deleted account goes, saves made without an account stay */
+const wipe=uid=>{try{Object.keys(localStorage).forEach(k=>{if(k.includes(uid)||(localStorage.getItem(k)||'').includes(uid)||[CACHE,'as_ext','as_fcmax','as_hr_ref','as_fit_sum','rq_gv','rq_lg','rq_lgcur','rqgps_last','rqgps_prefs'].includes(k))localStorage.removeItem(k)})}catch(e){}
+ try{indexedDB.deleteDatabase('as_bike')}catch(e){}};
+const delAcc=async()=>{const uid=USER.id;$('delY').disabled=true;$('delM').textContent='';
+ try{const{error}=await sb.rpc('delete_my_account');if(error)throw error}catch(e){if($('delM')){$('delM').textContent='Suppression impossible : '+(navigator.onLine===false?'tu es hors ligne.':'réessaie dans un instant.');$('delY').disabled=false}return}
+ DEL=false;try{await sb.auth.signOut({scope:'local'})}catch(e){}wipe(uid);USER=null;EV=[];NM='';DATA={};V='jour';showAuth();toast('Compte et données supprimés')};
+const frErr=e=>{const m=String(e&&e.message||'').toLowerCase();return/invalid login/.test(m)?'E-mail ou mot de passe incorrect.':/not confirmed/.test(m)?'Confirme d’abord ton adresse avec le lien reçu par e-mail.':/already registered/.test(m)?'Un compte existe déjà avec cet e-mail.':/different from the old/.test(m)?'Choisis un mot de passe différent de l’ancien.':/password/.test(m)?'Mot de passe trop faible : 8 caractères minimum.':/not authorized|sending/.test(m)?'L’e-mail n’a pas pu être envoyé. Réessaie plus tard.':/rate|security purposes/.test(m)?'Trop de tentatives. Attends un peu, puis réessaie.':/fetch|network|load failed/.test(m)?'Connexion impossible, vérifie ton réseau.':'Impossible pour le moment, réessaie.'};
+const render=()=>{if(!USER)return;if(RECOV){if(!$('npf'))showNew();return}const t=today();if(LAST!==t){if(SEL===LAST){SEL=t;WM=monday(t)}LAST=t}
  const f=document.activeElement,at=f&&$('app').contains(f)?['d','w'].map(k=>f.dataset[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean):'';
  $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():vJour();
  ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(at){const e=$('app').querySelector(at);e&&e.focus({preventScroll:true})}
- if($('out'))$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()}};
+ if($('out'))$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()};
+ if($('dl')){$('dl').onclick=saveData;$('npO').onclick=()=>{RECOV=true;render()};$('del').onclick=()=>{DEL=!DEL;render();if(DEL)$('delT').focus()}}
+ if($('delF')){const ok=()=>$('delT').value.trim().toUpperCase()==='SUPPRIMER';$('delN').onclick=()=>{DEL=false;render()};$('delT').oninput=()=>{$('delY').disabled=!ok()};$('delF').onsubmit=e=>{e.preventDefault();if(ok()&&!$('delY').disabled)delAcc()}}};
 const keep=()=>{try{localStorage.setItem(CACHE,JSON.stringify({u:USER.id,EV,NM,DATA}))}catch(e){}};
 let AT=0,BUSY=false;
+/* a read that ends in the background must not clear a form being filled in */
+const soft=()=>{if(!(V==='prof'&&DEL&&$('delF')))render()};
 /* reads every table once; a table that fails keeps what this device already knew */
 const load=async loud=>{if(!sb||!USER||BUSY)return;BUSY=true;const uid=USER.id,same=()=>USER&&USER.id===uid;try{
  const K=Object.keys(JOUR.TAB),q=[sb.from('as_events').select('app,id,day,xp,label').eq('user_id',uid),sb.from('profiles').select('name,cfg,prefs').eq('id',uid).maybeSingle(),...K.map(k=>sb.from(JOUR.TAB[k][0]).select('data').eq('user_id',uid).maybeSingle())];
@@ -246,20 +281,27 @@ const load=async loud=>{if(!sb||!USER||BUSY)return;BUSY=true;const uid=USER.id,s
  if(R[1].error)MISS.push('prof');else{const p=R[1].data;NM=p&&p.name||NM;D.prof=p?{cfg:p.cfg||null,wk:p.prefs&&p.prefs.wk||null}:null}
  K.forEach((k,i)=>{const r=R[i+2];if(r.error)MISS.push(k);else{const d=r.data&&r.data.data;try{D[k]=d?JOUR.TAB[k][1](d):null}catch(e){D[k]=null}}});
  if(MISS.length===R.length)throw Error('offline');
- await JOUR.ready(D,()=>{if(same())render()});if(!same())return;
- DATA=D;LOADED=1;STATE='ok';AT=Date.now();keep();render();if(loud)toast(MISS.length?'Lecture incomplète, réessaie':'À jour')}
- catch(e){if(same()){STATE='err';MISS=[];render();if(loud)toast('Connexion impossible, réessaie')}}finally{BUSY=false}};
-const showAuth=(mode='in')=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div><div class="hi"><b>Un compte, toutes tes applis</b>Tes séances du jour, toutes applis AS confondues.</div></div></header>
- <form class="auth" id="f"><h2 style="font-size:20px;margin-top:8px">${mode==='in'?'Connexion':'Créer ton compte'}</h2>
- <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
- <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="${mode==='in'?'current-password':'new-password'}" minlength="6" required>
- <div class="msg" id="msg" role="alert"></div><button class="b1" type="submit">${mode==='in'?'Se connecter':'Créer mon compte'}</button>
- <button class="lnk" type="button" id="sw">${mode==='in'?'Pas encore de compte ? Créer un compte':'J’ai déjà un compte'}</button></form>`;
- $('sw').onclick=()=>showAuth(mode==='in'?'up':'in');
- $('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';const em=$('em').value.trim(),pw=$('pw').value;
-  try{const r=mode==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});if(r.error)throw r.error;
-   if(mode==='up'&&!r.data.session){$('msg').style.color='#16773f';$('msg').textContent='Compte créé : confirme ton e-mail puis connecte-toi.'}}
-  catch(x){$('msg').textContent=/Invalid login/i.test(x.message||'')?'E-mail ou mot de passe incorrect.':'Impossible : '+(x.message||'réessaie')}}};
+ await JOUR.ready(D,()=>{if(same())soft()});if(!same())return;
+ DATA=D;LOADED=1;STATE='ok';AT=Date.now();keep();soft();if(loud)toast(MISS.length?'Lecture incomplète, réessaie':'À jour')}
+ catch(e){if(same()){STATE='err';MISS=[];soft();if(loud)toast('Connexion impossible, réessaie')}}finally{BUSY=false}};
+const showAuth=(mode='in',note='')=>{$('nav').hidden=true;const up=mode==='up',lost=mode==='lost',old=$('em')&&$('em').value||'';
+ $('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div><div class="hi"><b>Un compte, toutes tes applis</b>Tes séances du jour, toutes applis AS confondues.</div></div></header>
+ <form class="auth" id="f"><h2 style="font-size:20px;margin-top:8px">${up?'Créer ton compte':lost?'Mot de passe oublié':'Connexion'}</h2>
+ ${lost?'<p style="margin:6px 0 0;font-size:15px;color:var(--mut)">Tu vas recevoir un lien par e-mail pour en choisir un nouveau. Il est valable peu de temps.</p>':''}
+ <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" value="${esc(old)}" required>
+ ${lost?'':`<label for="pw">Mot de passe${up?' (8 caractères minimum)':''}</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required>`}
+ ${up?`<label class="ck" for="ck"><input id="ck" type="checkbox" required><span>J’ai au moins 15 ans et j’accepte que AS Coaching enregistre mes données d’entraînement et de santé (cardio, poids, ressenti) pour faire fonctionner mes applis. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></span></label>`:''}
+ <div class="msg" id="msg" role="alert">${esc(note)}</div><button class="b1" type="submit" id="fB">${up?'Créer mon compte':lost?'Recevoir le lien':'Se connecter'}</button>
+ <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 14px"><button class="lnk" type="button" id="sw">${mode==='in'?'Créer un compte':'J’ai déjà un compte'}</button>${mode==='in'?'<button class="lnk" type="button" id="lo">Mot de passe oublié ?</button>':''}</div>
+ ${up?'':'<p style="font-size:13px;margin:10px 0 0"><a href="confidentialite.html" style="color:var(--mut)">Confidentialité</a></p>'}</form>`;
+ $('sw').onclick=()=>showAuth(mode==='in'?'up':'in');if($('lo'))$('lo').onclick=()=>showAuth('lost');
+ const good=s=>{$('msg').style.color='#16773f';$('msg').textContent=s};
+ $('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';$('msg').style.color='';$('fB').disabled=true;const em=$('em').value.trim(),pw=$('pw')&&$('pw').value;
+  try{const r=lost?await sb.auth.resetPasswordForEmail(em,{redirectTo:HOME}):up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:HOME}}):await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;
+   if(lost)good('Si un compte existe avec cette adresse, le lien vient de partir. Regarde aussi dans les indésirables.');
+   else if(up&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length)$('msg').textContent='Un compte existe déjà avec cet e-mail.';
+   else if(up&&!r.data.session)good('Compte créé. Clique sur le lien reçu par e-mail pour l’activer.')}
+  catch(x){if($('msg'))$('msg').textContent=frErr(x)}finally{if($('fB'))$('fB').disabled=false}}};
 const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;
  try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.u===u.id){EV=c.EV||[];NM=c.NM||'';if(c.DATA){const id=u.id;JOUR.ready(c.DATA,()=>render()).then(()=>{if(USER&&USER.id===id&&!LOADED){DATA=c.DATA;LOADED=1;render()}})}}}catch(e){}render();load()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-w],[data-rf]');if(!b||!USER)return;const x=b.dataset;
@@ -271,7 +313,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER){render();if(Date.now()-AT>5000)load()}});
 window.addEventListener('pageshow',e=>{if(e.persisted&&USER){render();load()}});
 if(!sb){$('app').innerHTML='<p style="padding:20px">Connexion au serveur impossible. Vérifie ta connexion puis recharge la page.</p>'}
-else{sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)enter(ses.user);else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){USER=null;showAuth()}})}
+else{const bad='Ce lien a expiré ou a déjà servi. Demande-en un nouveau.';sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')RECOV=true;
+ if(ses&&ses.user){if(ASKED==='profil'||ASKED==='supprimer'){V='prof';DEL=ASKED==='supprimer'}ASKED='';enter(ses.user);if(RECOV)render()}
+ else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){if(!USER&&ev==='SIGNED_OUT'&&$('f'))return;USER=null;RECOV=DEL=false;showAuth(ASKED==='creer'?'up':ASKED==='oubli'||LINKERR?'lost':'in',LINKERR&&ev==='INITIAL_SESSION'?bad:'')}})}
 /* the portal only covers its own page, so each AS app stays a separate installable app */
 if('serviceWorker' in navigator){const root=new URL('./',location.href).href;navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===root).map(r=>r.unregister()))).catch(()=>{}).then(()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'})).catch(()=>{})}
 </script>
