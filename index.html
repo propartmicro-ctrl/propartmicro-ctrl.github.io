@@ -83,6 +83,10 @@ nav button[aria-current]{color:var(--ink);font-weight:700}
 .msg{font-size:14px;color:#c81e3f;min-height:20px;margin-top:8px}
 .prof{display:flex;flex-direction:column;gap:10px}
 .bg{border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600;min-height:48px;padding:0 16px}
+.qs{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);min-height:44px}.card .qg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.card .qg.one{grid-template-columns:1fr}
+.qo{border:1px solid #c9cdd8;border-radius:14px;background:#fff;color:var(--ink);min-height:56px;padding:10px 12px;text-align:left;line-height:1.3}.qo b{display:block;font-size:15px}.qo span{font-size:14px;color:var(--mut)}.qo[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.b1:disabled{opacity:.45;cursor:default}.qr{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}.qr .b2{flex:1 1 200px}#qH:focus{outline:none}
+.hd .t1{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.bar>div{transition:none}.sk{animation:none}}
@@ -185,7 +189,7 @@ const sesRow=x=>{const a=appOf(x.app),t=today(),late=x.st==='todo'&&x.d<t,ok=x.s
  return a?`<a class="ses${no?' no':''}" href="${a.u}${go&&x.d===t?x.u:''}">${inner}</a>`:`<div class="ses">${inner}</div>`};
 const nextOf=d=>{for(let k=0,m=monday(d);k<4;k++,m=JOUR.addD(m,7)){const x=wkOf(m).items.find(x=>x.d>d&&usual(x)&&x.st==='todo');if(x)return x}return null};
 const dayName=d=>{const n=JOUR.dDiff(today(),d);return n===0?'aujourd’hui':n===1?'demain':n===-1?'hier':n>1&&n<7?wd(d):longDay(d)};
-function vJour(){const t=today(),W=wkOf(WM),L=W.items.filter(x=>x.d===SEL),P=L.filter(usual),O=L.filter(x=>x.opt&&x.st!=='ok'),X=L.filter(x=>x.extra||x.opt&&x.st==='ok'),plan=JOUR.hasPlan(DATA),G=JOUR.goal(DATA);
+function vJour(){if(isNew())return vWel();const t=today(),W=wkOf(WM),L=W.items.filter(x=>x.d===SEL),P=L.filter(usual),O=L.filter(x=>x.opt&&x.st!=='ok'),X=L.filter(x=>x.extra||x.opt&&x.st==='ok'),plan=JOUR.hasPlan(DATA),G=JOUR.goal(DATA);
  const left=P.filter(x=>x.st==='todo'&&x.d>=t),mn=left.reduce((a,x)=>a+x.min,0),done=P.filter(x=>x.st==='ok').length+X.length,rest=W.rest.includes(SEL);
  const wait=STATE==='load'&&!LOADED,part=W.bad.map(k=>k==='multi'?'multi':k==='bike'?'ride':k).map(appOf).filter(Boolean);
  const sum=wait?'Lecture de tes séances…':left.length?`<b>${left.length} séance${left.length>1?'s':''}</b>${done?' encore':''}${mn?' · '+dur(mn).replace(/ /g,'\u00a0'):''}`:P.some(x=>x.race)?'<b>Jour J</b>':done?`<b>${SEL===t?'Journée bouclée':done+' séance'+(done>1?'s':'')+' faite'+(done>1?'s':'')}</b>`:rest?'<b>Jour de repos</b>':P.length?'<b>Pas de séance faite</b>':'<b>Rien de prévu</b>';
@@ -205,16 +209,50 @@ function vJour(){const t=today(),W=wkOf(WM),L=W.items.filter(x=>x.d===SEL),P=L.f
   if(X.length)b+=`<div class="sh"><h2 style="font-size:16px">${P.length?'Fait en plus':'Fait ce jour-là'}</h2></div>`+X.map(sesRow).join('');
   if(O.length)b+=`<div class="sh"><h2 style="font-size:16px">Si tu as quelques minutes</h2></div>`+O.map(sesRow).join('')}
  if(G&&LOADED){const j=JOUR.dDiff(t,G.d);b+=`<p class="gl"><b style="color:var(--ink)">${esc(G.n)}</b> ${j?'dans '+j+' jour'+(j>1?'s':''):'c’est aujourd’hui'}</p>`}
- return `<header class="hd"><div class="wrap"><div class="top" style="align-items:center"><div class="logo s">${LOGO}</div><button type="button" class="pill" data-v="prog" aria-label="Niveau AS ${lv}, voir tes progrès">Niv. ${lv}</button></div>
+ return `<header class="hd"><div class="wrap"><div class="top" style="align-items:center"><div class="logo s">${LOGO}</div><span style="display:flex;gap:8px;align-items:center"><button type="button" class="avb" data-avis aria-label="Donner mon avis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Avis</button><button type="button" class="pill" data-v="prog" aria-label="Niveau AS ${lv}, voir tes progrès">Niv. ${lv}</button></span></div>
  <div class="hi">${esc(hello)}</div><h1 style="font-size:26px;margin-top:2px">${SEL===t?'Aujourd’hui':esc(cap(dayName(SEL)))}</h1><p class="sums" role="status">${SEL===t||JOUR.dDiff(t,SEL)<7?esc(cap(longDay(SEL)))+' · ':''}${sum}</p>
  <div class="wkn"><button type="button" class="ar" data-w="-1" aria-label="Semaine précédente" ${off<=-4?'disabled':''}>${chev(-1)}</button><b>${wkT}</b><button type="button" class="ar" data-w="1" aria-label="Semaine suivante" ${off>=8?'disabled':''}>${chev(1)}</button></div><div class="days">${days}</div></div></header>
  <main class="wrap"><div class="sec list" style="padding-top:14px">${b}${SEL!==t?'<button type="button" class="b2" data-d="'+t+'">Revenir à aujourd’hui</button>':''}</div></main>`}
 const low=s=>String(s).replace(/^[A-ZÀ-Ý](?=[a-zà-ÿ])/,c=>c.toLowerCase());
 /* nobody has to use every app: one is enough to fill this page */
-const start=()=>`<div class="card"><div class="ti big">Choisis ton sport</div><p>Ouvre une appli et réponds à ses questions. Tes séances s’afficheront ici chaque jour. Une seule appli suffit.</p></div>`+APPS.filter(a=>a.u&&!['fit','fuel','mind','mobility'].includes(a.k)).map(appRow).join('');
+const start=()=>`<div class="card"><div class="ti big">Choisis ton sport</div><p>Ouvre une appli et réponds à ses questions. Tes séances s’afficheront ici chaque jour. Une seule appli suffit.</p><button type="button" class="b2" data-v="quiz">M’aider à choisir</button></div>`+APPS.filter(a=>a.u&&!['fit','fuel','mind','mobility'].includes(a.k)).map(appRow).join('');
 const appRow=a=>`<a class="it" href="${a.u}"><img src="${a.i}" alt=""><div class="m"><b class="ti" style="font-size:16px">${a.n}</b><span>${esc(a.l)}</span></div><span class="go" style="color:${a.ink}">Ouvrir →</span></a>`;
-const top1=(t,s)=>`<header class="hd"><div class="wrap"><h1 style="font-size:26px">${t}</h1><p class="sums">${s}</p></div></header>`;
-const vApps=()=>top1('Tes applis','Chacune marche toute seule, avec le même compte.')+`<main class="wrap"><div class="sec list" style="padding-top:14px">${APPS.filter(a=>a.u).map(appRow).join('')}</div></main>`;
+const top1=(t,s)=>`<header class="hd"><div class="wrap"><div class="t1"><h1 style="font-size:26px">${t}</h1><button type="button" class="avb" data-avis aria-label="Donner mon avis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Avis</button></div><p class="sums">${s}</p></div></header>`;
+/* ---------- first steps: three questions, one or two apps advised (answers stay on this device) ---------- */
+const QK='asc_accueil';let Q=null,QN=0;
+const qGet=()=>{if(Q&&USER&&Q.u===USER.id)return Q;let q=null;try{q=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}QN=0;return Q=q&&USER&&q.u===USER.id&&Array.isArray(q.s)?q:{u:USER&&USER.id,s:[],g:'',t:''}};
+const qPut=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}};
+const QS=[['run','Course à pied'],['ride','Vélo, home trainer'],['swim','Natation'],['multi','Triathlon, duathlon, swimrun'],['lift','Musculation'],['hybrid','Hyrox'],['cross','Cross training'],['mobility','Souplesse, mobilité']];
+const QG=[['race','Préparer une épreuve','Course, triathlon, compétition'],['prog','Progresser','Aller plus vite, plus loin, plus lourd'],['back','M’y remettre en douceur','Après une pause, ou pour débuter'],['ease','Être plus à l’aise','Moins de raideurs, une meilleure position']];
+const QT=[['a','Moins de 2 h'],['b','2 à 4 h'],['c','4 à 7 h'],['d','Plus de 7 h']];
+const QW={run:'Un plan de course calé sur tes jours, avec l’allure de chaque bloc.',ride:'Des séances guidées dehors ou sur home trainer, adaptées à ton niveau.',swim:'Des séances en bassin prêtes à nager, longueur par longueur.',multi:'Un seul plan qui répartit natation, vélo et course jusqu’au jour J.',lift:'Des séances guidées selon ton matériel, avec les charges à mettre.',hybrid:'Course et ateliers dans un même plan, jusqu’au jour J.',cross:'Un WOD différent à chaque séance, à ton niveau.',mobility:'Des routines guidées de quelques minutes, selon tes raideurs.'};
+const Q2={fuel:'Quoi manger et boire avant et pendant ton épreuve.',mind:'Pour arriver calme et concentré le jour J.',lift:'Un peu de renforcement, pour être plus solide.',mobility:'Quelques minutes par jour, sans charger tes semaines.',fit:'Filme-toi 15 secondes pour vérifier ta hauteur de selle.'};
+/* one app when time is short; a second one only if it serves the goal without eating the training time. Two sports picked: one app each */
+const reco=q=>{let s=q.s.slice();if(s.includes('multi'))s=s.filter(k=>!['run','ride','swim'].includes(k));const L=s.map(k=>[k,QW[k]]);if(L.length!==1||q.t==='a')return L;const k=s[0],end=['run','ride','swim','multi'].includes(k);
+ const x=k==='mobility'?'':q.g==='race'?(end&&k!=='swim'?'fuel':'mind'):q.g==='prog'?(end&&q.t!=='b'?'lift':'mobility'):q.g==='ease'&&k==='ride'?'fit':'mobility';if(x)L.push([x,Q2[x]]);return L};
+const qOpt=(v,t,s,on,multi)=>`<button type="button" class="qo" data-q="${v}" ${multi?`aria-pressed="${on}"`:''}><b>${t}</b>${s?`<span>${s}</span>`:''}</button>`;
+const qBody=()=>{const q=qGet(),done=q.s.length&&q.g&&q.t&&QN===0;
+ if(done){const L=reco(q).map(([k,w])=>[APPS.find(a=>a.k===k),w]);return `<div class="sh" style="padding-top:4px"><h2 tabindex="-1" id="qH">${L.length>1&&q.s.length<2?'Commence par celle-ci':L.length>1?'Tes deux applis':'Ton appli'}</h2></div>`+L.map(([a,w],i)=>`${i&&q.s.length<2?'<div class="sh"><h2 style="font-size:16px">Puis, quand tu es à l’aise</h2></div>':''}<a class="ses" href="${a.u}"><div class="r"><img src="${a.i}" alt=""><div class="m"><b>${a.n}</b><span>${esc(a.l)}</span></div><span class="go" style="color:${a.ink}">Ouvrir →</span></div><p>${w}</p></a>`).join('')
+  +(q.s.includes('multi')&&(q.t==='a'||q.t==='b')?'<div class="card"><p style="margin:0">Les plans d’AS Multi commencent à 4 h par semaine. Avec moins de temps, commence plutôt par un seul sport.</p></div>':'')
+  +`<p class="gl" style="margin-top:10px">Ton compte marche dans toutes les applis. Tes séances s’afficheront dans Aujourd’hui.</p><div class="qr"><button type="button" class="b2" data-q="redo">Changer mes réponses</button><button type="button" class="b2" data-v="apps">Voir toutes les applis</button></div>`}
+ const n=QN||1,H=[,'Quel sport veux-tu suivre ?','Quel est ton objectif ?','Combien de temps par semaine ?'][n],sub=[,'Un ou deux choix.','','En tout, tous sports confondus.'][n];
+ return `<div class="card"><div class="qs"><span>Question ${n} sur 3</span>${n>1?'<button type="button" class="lnk" data-q="prev">Retour</button>':''}</div><h2 class="big" tabindex="-1" id="qH">${H}</h2>${sub?`<p>${sub}</p>`:''}<div class="qg${n===2?' one':''}">${n===1?QS.map(([v,t])=>qOpt(v,t,'',q.s.includes(v),1)).join(''):n===2?QG.map(([v,t,s])=>qOpt(v,t,s)).join(''):QT.map(([v,t])=>qOpt(v,t,'')).join('')}</div>${n===1?`<button type="button" class="b1" data-q="next" ${q.s.length?'':'disabled'}>Continuer</button>`:''}</div><div class="qr"><button type="button" class="b2" data-v="apps">Voir toutes les applis</button></div>`};
+const qTap=v=>{const q=qGet(),n=QN||1;if(v==='redo'){QN=1}else if(v==='prev')QN=n-1;else if(v==='next'){if(q.s.length)QN=2}
+ else if(n===1){q.s=q.s.includes(v)?q.s.filter(k=>k!==v):[...q.s,v].slice(-2);qPut();render();return}
+ else if(n===2){q.g=v;QN=3}else{q.t=v;QN=0}
+ qPut();render();scrollTo(0,0);const h=$('qH');if(h)h.focus({preventScroll:true})};
+const vQuiz=()=>top1('Quelle appli pour toi ?','Trois questions, et tu sais par où commencer.')+`<main class="wrap"><div class="sec list" style="padding-top:14px">${qBody()}</div></main>`;
+const vWel=()=>`<header class="hd"><div class="wrap"><div class="top" style="align-items:center"><div class="logo s">${LOGO}</div><button type="button" class="avb" data-avis aria-label="Donner mon avis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Avis</button></div><h1 style="font-size:26px;margin-top:6px">Bienvenue${NM?' '+esc(NM):''}</h1><p class="sums">Trois questions, et tu sais par où commencer. Une seule appli suffit.</p></div></header><main class="wrap"><div class="sec list" style="padding-top:14px">${qBody()}</div></main>`;
+/* nothing planned and nothing done yet, in any app */
+const isNew=()=>LOADED&&STATE!=='err'&&!MISS.length&&!EV.length&&!JOUR.hasPlan(DATA)&&!wkOf(monday(today())).items.length;
+/* ---------- feedback received: only the owner gets a list from the server, anyone else gets nothing ---------- */
+let AV=null,AVN=0;const AVK='asc_avis_vu',KN={bug:'Problème',idee:'Idée',autre:'Avis'};
+const avSeen=()=>{try{return+localStorage.getItem(AVK)||0}catch(e){return 0}};
+const loadAv=async()=>{if(!sb||!USER)return;const u=USER.id;try{const{data,error}=await sb.rpc('avis_recus');if(error||!USER||USER.id!==u)return;const had=!!AV;AV=Array.isArray(data)?data:null;if(AV||had){AVN=(AV||[]).filter(a=>a.id>avSeen()).length;if(V==='prof'||V==='avis')soft()}}catch(e){}};
+const avApp=a=>APPS.find(x=>x.k===(a.app==='bike'?'ride':a.app))||{n:'AS Coaching',i:'icones/coaching-192.png'};
+const avLine=a=>[a.version,a.ecran&&'écran '+a.ecran,a.appareil].filter(Boolean).join(' · ');
+const vAvis=()=>top1('Avis reçus',AV&&AV.length?AV.length+' avis, du plus récent au plus ancien':'Rien pour l’instant')+`<main class="wrap"><div class="sec list" style="padding-top:14px"><div class="qr" style="margin:0"><button type="button" class="b2" style="margin:0;flex-basis:140px" data-v="prof">Retour au profil</button>${AV&&AV.length?'<button type="button" class="b2" style="margin:0;flex-basis:140px" id="avC">Tout copier</button>':''}</div>${(AV||[]).map(a=>{const p=avApp(a);return `<div class="ses"><div class="r"><img src="${p.i}" alt=""><div class="m"><b>${esc(p.n)} · ${KN[a.genre]||'Avis'}</b><span>${esc(a.nom||a.email||'')} · ${new Date(a.created_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div></div><p style="color:var(--ink);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.texte)}</p><p style="font-size:13px">${esc(avLine(a))}</p></div>`}).join('')}</div></main>`;
+const vApps=()=>top1('Tes applis','Chacune marche toute seule, avec le même compte.')+`<main class="wrap"><div class="sec list" style="padding-top:14px"><button type="button" class="b2" data-v="quiz" style="margin:0">Quelle appli pour moi ?</button>${APPS.filter(a=>a.u).map(appRow).join('')}</div></main>`;
 function vProg(){const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),hi=75*lv*(lv+1),by={};EV.forEach(e=>{const k=APP_OF[e.app]||'other';by[k]=(by[k]||0)+(+e.xp||0)});
  const order=['run','lift','ride','swim','multi','hybrid','mobility','cross','fuel','mind','other'].filter(k=>by[k]),segs=order.map(k=>[COL[k],by[k]]);
  const bo=boss(),m=monday(today()),wk={};EV.filter(e=>String(e.day)>=m).forEach(e=>{const k=APP_OF[e.app]||'other';wk[k]=(wk[k]||0)+(+e.xp||0)});
@@ -231,6 +269,7 @@ function vProg(){const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),hi=75*l
  <div class="list">${recent.map(e=>{const a=APPS.find(x=>x.k===(/^fit-/.test(e.id)?'fit':APP_OF[e.app]))||{i:'icones/coaching-192.png',n:'Autre',ink:'#0e0f12'};return `<div class="it"><img src="${a.i}" alt=""><div class="m"><b>${esc(e.label||a.n)}</b><span>${esc(a.n)} · ${pd(String(e.day).slice(0,10)).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</span></div><div class="xp" style="color:${a.ink}">+${fr(e.xp)} XP</div></div>`}).join('')||'<div class="empty">Aucune séance pour l’instant.</div>'}</div></div></main>`}
 const vProf=()=>top1('Profil',esc(USER&&USER.email||''))+`<main class="wrap"><div class="sec" style="padding-top:14px"><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><p style="margin:2px 0 0;font-size:14px">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" type="button" data-rf="1">Actualiser</button><button class="bg" type="button" id="out">Se déconnecter</button></div></div>
+ <div class="card prof" style="margin-top:10px"><div><b>Ton avis</b><p style="margin:2px 0 0;font-size:14px">Un bug, une idée, une phrase pas claire : dis-le en deux lignes. Le bouton est aussi en haut de chaque appli.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" data-avis>Donner mon avis</button>${AV?`<button class="bg" type="button" data-v="avis">Avis reçus${AVN?` (${AVN} nouveau${AVN>1?'x':''})`:''}</button>`:''}</div></div>
  <div class="card" style="margin-top:10px">${ASHR.row('bg','Teste-la ici. Elle se connecte ensuite dans chaque appli.')}</div>
  <div class="card prof" style="margin-top:10px"><div><b>Tes données</b><p style="margin:2px 0 0;font-size:14px">Elles sont privées et rattachées à ton compte, pour toutes les applis AS. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="dl">Télécharger mes données</button><button class="bg" type="button" id="npO">Changer de mot de passe</button></div>
@@ -238,7 +277,7 @@ const vProf=()=>top1('Profil',esc(USER&&USER.email||''))+`<main class="wrap"><di
  ${DEL?`<form id="delF"><p style="margin:0">Ton compte et toutes tes données seront effacés <b style="color:var(--ink)">dans toutes les applis AS</b> : séances, plans, réglages, badges, ligues. C’est définitif, personne ne pourra les retrouver.</p>
  <label for="delT" style="display:block;font-size:14px;font-weight:600;margin-top:12px">Écris SUPPRIMER pour confirmer</label><input id="delT" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:4px;font-size:16px">
  <div class="msg" id="delM" role="alert"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="delN">Annuler</button><button class="bg" type="submit" id="delY" disabled style="border-color:#b3261e;color:#b3261e">Supprimer définitivement</button></div></form>`:''}</div>
- <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23b</p></div></main>`;
+ <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23c</p></div></main>`;
 /* ---------- account: new password, copy of the data, deletion ---------- */
 let RECOV=false,DEL=false;
 const showNew=()=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div></div></header>
@@ -248,22 +287,23 @@ const showNew=()=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><
  const end=()=>{RECOV=false;render()};$('npN').onclick=end;
  $('npf').onsubmit=async e=>{e.preventDefault();$('npB').disabled=true;$('msg').textContent='';
   try{const{error}=await sb.auth.updateUser({password:$('np').value});if(error)throw error;end();toast('Mot de passe enregistré')}catch(x){if($('npB')){$('npB').disabled=false;$('msg').textContent=frErr(x)}}}};
-const TABS=['profiles','runs','as_events',...['lift','bike','swim','multi','hybrid','mobility','cross','fuel','mind','fit'].map(k=>'as_'+k+'_profils'),'league_members','league_stats'];
+const TABS=['profiles','runs','as_events',...['lift','bike','swim','multi','hybrid','mobility','cross','fuel','mind','fit'].map(k=>'as_'+k+'_profils'),'league_members','league_stats','avis'];
 const saveData=async()=>{const b=$('dl'),uid=USER.id;b.disabled=true;try{const out={compte:{email:USER.email,cree:USER.created_at},exporte:new Date().toISOString()};
   for(const t of TABS){const l=out[t]=[];for(let i=0;;i+=1000){let q=sb.from(t).select('*').eq(t==='profiles'?'id':'user_id',uid);if(t==='runs'||t==='as_events')q=q.order('id').order(t==='runs'?'date':'app');const{data,error}=await q.range(i,i+999);if(error)throw error;l.push(...data||[]);if((data||[]).length<1000)break}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='as-coaching-mes-donnees.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('Fichier prêt')}
  catch(e){toast('Téléchargement impossible, réessaie')}finally{b.disabled=false}};
 /* every AS app shares this browser storage: whatever belongs to the deleted account goes, saves made without an account stay */
-const wipe=uid=>{try{Object.keys(localStorage).forEach(k=>{if(k.includes(uid)||(localStorage.getItem(k)||'').includes(uid)||[CACHE,'as_ext','as_fcmax','as_hr_ref','as_fit_sum','rq_gv','rq_lg','rq_lgcur','rqgps_last','rqgps_prefs'].includes(k))localStorage.removeItem(k)})}catch(e){}
+const wipe=uid=>{try{Object.keys(localStorage).forEach(k=>{if(k.includes(uid)||(localStorage.getItem(k)||'').includes(uid)||[CACHE,QK,AVK,'as_ext','as_fcmax','as_hr_ref','as_fit_sum','rq_gv','rq_lg','rq_lgcur','rqgps_last','rqgps_prefs'].includes(k))localStorage.removeItem(k)})}catch(e){}
  try{indexedDB.deleteDatabase('as_bike')}catch(e){}};
 const delAcc=async()=>{const uid=USER.id;$('delY').disabled=true;$('delM').textContent='';
  try{const{error}=await sb.rpc('delete_my_account');if(error)throw error}catch(e){if($('delM')){$('delM').textContent='Suppression impossible : '+(navigator.onLine===false?'tu es hors ligne.':'réessaie dans un instant.');$('delY').disabled=false}return}
  DEL=false;try{await sb.auth.signOut({scope:'local'})}catch(e){}wipe(uid);USER=null;EV=[];NM='';DATA={};V='jour';showAuth();toast('Compte et données supprimés')};
 const frErr=e=>{const m=String(e&&e.message||'').toLowerCase();return/invalid login/.test(m)?'E-mail ou mot de passe incorrect.':/not confirmed/.test(m)?'Confirme d’abord ton adresse avec le lien reçu par e-mail.':/already registered/.test(m)?'Un compte existe déjà avec cet e-mail.':/different from the old/.test(m)?'Choisis un mot de passe différent de l’ancien.':/password/.test(m)?'Mot de passe trop faible : 8 caractères minimum.':/not authorized|sending/.test(m)?'L’e-mail n’a pas pu être envoyé. Réessaie plus tard.':/rate|security purposes/.test(m)?'Trop de tentatives. Attends un peu, puis réessaie.':/fetch|network|load failed/.test(m)?'Connexion impossible, vérifie ton réseau.':'Impossible pour le moment, réessaie.'};
 const render=()=>{if(!USER)return;if(RECOV){if(!$('npf'))showNew();return}const t=today();if(LAST!==t){if(SEL===LAST){SEL=t;WM=monday(t)}LAST=t}
- const f=document.activeElement,at=f&&$('app').contains(f)?['d','w'].map(k=>f.dataset[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean):'';
- $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():vJour();
- ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const f=document.activeElement,at=f&&$('app').contains(f)?['d','w','q'].map(k=>f.dataset[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean):'';
+ $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():V==='quiz'?vQuiz():V==='avis'&&AV?vAvis():vJour();
+ if($('avC'))$('avC').onclick=async()=>{const t=AV.map(a=>`[${String(a.created_at).slice(0,16).replace('T',' ')}] ${avApp(a).n}, ${KN[a.genre]||'Avis'}, ${a.nom||'sans nom'}\n${a.texte}\n(${avLine(a)})`).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Copié')}catch(e){toast('Copie impossible')}};
+ ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({quiz:'apps',avis:'prof'}[V]||V)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(at){const e=$('app').querySelector(at);e&&e.focus({preventScroll:true})}
  if($('out'))$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()};
  if($('dl')){$('dl').onclick=saveData;$('npO').onclick=()=>{RECOV=true;render()};$('del').onclick=()=>{DEL=!DEL;render();if(DEL)$('delT').focus()}}
@@ -293,7 +333,7 @@ const showAuth=(mode='in',note='')=>{$('nav').hidden=true;const up=mode==='up',l
  ${up?`<label class="ck" for="ck"><input id="ck" type="checkbox" required><span>J’ai au moins 15 ans et j’accepte que AS Coaching enregistre mes données d’entraînement et de santé (cardio, poids, ressenti) pour faire fonctionner mes applis. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></span></label>`:''}
  <div class="msg" id="msg" role="alert">${esc(note)}</div><button class="b1" type="submit" id="fB">${up?'Créer mon compte':lost?'Recevoir le lien':'Se connecter'}</button>
  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 14px"><button class="lnk" type="button" id="sw">${mode==='in'?'Créer un compte':'J’ai déjà un compte'}</button>${mode==='in'?'<button class="lnk" type="button" id="lo">Mot de passe oublié ?</button>':''}</div>
- ${up?'':'<p style="font-size:13px;margin:10px 0 0"><a href="confidentialite.html" style="color:var(--mut)">Confidentialité</a></p>'}</form>`;
+ ${up?'':'<p style="font-size:14px;margin:10px 0 0;color:var(--mut)"><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · <a href="#" data-avis style="color:inherit">Un problème ?</a></p>'}</form>`;
  $('sw').onclick=()=>showAuth(mode==='in'?'up':'in');if($('lo'))$('lo').onclick=()=>showAuth('lost');
  const good=s=>{$('msg').style.color='#16773f';$('msg').textContent=s};
  $('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';$('msg').style.color='';$('fB').disabled=true;const em=$('em').value.trim(),pw=$('pw')&&$('pw').value;
@@ -302,10 +342,11 @@ const showAuth=(mode='in',note='')=>{$('nav').hidden=true;const up=mode==='up',l
    else if(up&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length)$('msg').textContent='Un compte existe déjà avec cet e-mail.';
    else if(up&&!r.data.session)good('Compte créé. Clique sur le lien reçu par e-mail pour l’activer.')}
   catch(x){if($('msg'))$('msg').textContent=frErr(x)}finally{if($('fB'))$('fB').disabled=false}}};
-const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;
+const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;AV=null;AVN=0;Q=null;QN=0;loadAv();
  try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.u===u.id){EV=c.EV||[];NM=c.NM||'';if(c.DATA){const id=u.id;JOUR.ready(c.DATA,()=>render()).then(()=>{if(USER&&USER.id===id&&!LOADED){DATA=c.DATA;LOADED=1;render()}})}}}catch(e){}render();load()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-w],[data-rf]');if(!b||!USER)return;const x=b.dataset;
- if(x.v){V=x.v;if(V==='jour'){SEL=today();WM=monday(SEL)}render();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-w],[data-rf],[data-q]');if(!b||!USER)return;const x=b.dataset;
+ if(x.q)qTap(x.q);
+ else if(x.v){V=x.v;if(V==='avis'){AVN=0;try{if(AV&&AV[0])localStorage.setItem(AVK,AV[0].id)}catch(e){}}if(V==='jour'){SEL=today();WM=monday(SEL)}render();scrollTo(0,0)}
  else if(x.d){SEL=x.d;WM=monday(SEL);render()}
  else if(x.w){WM=JOUR.addD(WM,7*x.w);SEL=WM===monday(today())?today():WM;render()}
  else load(true)});
@@ -319,6 +360,69 @@ else{const bad='Ce lien a expiré ou a déjà servi. Demande-en un nouveau.';sb.
 /* the portal only covers its own page, so each AS app stays a separate installable app */
 if('serviceWorker' in navigator){const root=new URL('./',location.href).href;navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>r.scope===root).map(r=>r.unregister()))).catch(()=>{}).then(()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'})).catch(()=>{})}
 </script>
+<script>/*AS-AVIS*/
+window.AS_AVIS={app:'portail',name:'AS Coaching',cache:'as-coaching-',sb:()=>sb};
+/* AS Coaching · "Donner mon avis", shared by every AS app (same code everywhere: edit as-avis.js, then run patch_avis.py).
+   Usage: window.AS_AVIS={app, name, cache, sb} before this code, and any button carrying data-avis.
+   Signed in: the message goes to the "avis" table with app, version, device and screen. Otherwise, or if it fails: by e-mail. */
+(function(){
+ const C=window.AS_AVIS,TO='asfullcoaching@gmail.com',KINDS=[['bug','Un problème'],['idee','Une idée'],['autre','Autre chose']];
+ const css=`.avb{width:44px;min-height:44px;margin:-3px 0;padding:0;border:0;background:none;color:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:600 12px/1.1 Inter,system-ui,sans-serif;flex:none;cursor:pointer}
+.avb:hover{background:#ffffff1a}.avb:focus-visible{outline:3px solid #1ea7ff;outline-offset:2px}
+@media(max-width:379px){.avb~.pill>span{display:none}.avb~.pill{padding-left:12px}.hbtn~.avb{margin-left:-8px}}
+@media(max-width:350px){.hbtn~.avb~.pill{padding:4px}.hbtn~.avb~.pill>span{display:flex}}
+@media(max-width:339px){.bar1:has(.avb) .asic{display:none}.bar1 .appn b{white-space:nowrap}}
+.asav{outline:none;box-sizing:border-box;border:0;border-radius:22px 22px 0 0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;color:#0e0f12;font:16px/1.45 Inter,system-ui,sans-serif;text-align:left}
+@media(min-width:600px){.asav{margin:auto;border-radius:22px}}
+.asav::backdrop{background:#0e0f1299}.asav *{box-sizing:border-box}
+.asav h2{font:900 22px/1.15 Archivo,sans-serif;font-stretch:112%;margin:0}.asav p{margin:6px 0 0;font-size:14px;color:#5b6070;overflow-wrap:anywhere}
+.asav fieldset{border:0;padding:0;margin:14px 0 0;min-width:0;display:flex;gap:8px;flex-wrap:wrap}.asav legend,.asav .avl{display:block;font-size:14px;font-weight:600;padding:0;margin:0 0 6px}
+.asav .avk{position:relative;display:flex;margin:0;padding:0;width:auto;border:0;background:none}.asav .avk input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.asav .avk span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #c9cdd8;border-radius:99px;font-size:15px;font-weight:600}
+.asav .avk input:checked+span{background:#0e0f12;border-color:#0e0f12;color:#fff}.asav .avk input:focus-visible+span{outline:3px solid #1ea7ff;outline-offset:2px}
+.asav textarea{display:block;width:100%;min-height:120px;border:1px solid #8a90a0;border-radius:14px;padding:12px;font:16px/1.45 Inter,system-ui,sans-serif;color:#0e0f12;background:#fff;resize:vertical;margin:0}.asav textarea:focus-visible{outline:3px solid #1ea7ff;outline-offset:1px}
+.asav .avr{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.asav .avr>*{flex:1 1 130px;min-height:48px;border-radius:14px;font:700 16px/1.2 Inter,system-ui,sans-serif;padding:0 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.asav .avy{border:0;background:#0e0f12;color:#fff}.asav .avy:disabled{opacity:.5}.asav .avn{border:1px solid #c9cdd8;background:#fff;color:#0e0f12}.asav .avr>:focus-visible{outline:3px solid #1ea7ff;outline-offset:2px}
+.asav .ave{color:#b3261e;font-size:14px;margin-top:8px}.asav .ave:empty{display:none}`;
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let dlg=null,text='',kind='',info=null;
+ const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
+ /* the cache name in sw.js is the version really installed on this device: nothing else to keep up to date */
+ const version=async()=>{try{const k=(await caches.keys()).filter(x=>x.startsWith(C.cache)).map(x=>x.slice(C.cache.length));return k.sort((a,b)=>parseInt(b.slice(1))-parseInt(a.slice(1)))[0]||''}catch(e){return''}};
+ const device=async()=>{const u=navigator.userAgent,g=r=>(u.match(r)||[])[1]||'';let o='',m='',b='';
+  if(/iPhone|iPod/.test(u))o='iPhone';else if(/iPad/.test(u)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)o='iPad';
+  if(o){const v=g(/OS (\d+[_.]\d+)/).replace('_','.');if(v)o+=', iOS '+v+(parseFloat(v)>=18.6?' ou plus récent':'')}
+  else if(/Android/.test(u)){o='Android '+g(/Android ([\d.]+)/);m=g(/Android [\d.]+; ([^;)]+)/);if(m==='K'||/^(Mobile|Tablet)$/.test(m))m=''}
+  else o=/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/.test(u)?'Linux':'Appareil inconnu';
+  const n=[['Edge',/Edg(?:A|iOS)?\/(\d+)/],['Samsung Internet',/SamsungBrowser\/(\d+)/],['Opera',/OPR\/(\d+)/],['Firefox',/(?:Firefox|FxiOS)\/(\d+)/],['Chrome',/(?:Chrome|CriOS)\/(\d+)/],['Safari',/Version\/([\d.]+).*Safari/]].find(x=>x[1].test(u));if(n)b=n[0]+' '+g(n[1]);
+  try{const h=await wait(navigator.userAgentData.getHighEntropyValues(['model','platformVersion']),800);if(h.model)m=h.model;if(/^Android/.test(o)&&h.platformVersion)o='Android '+h.platformVersion.replace(/(\.0)+$/,'')}catch(e){}
+  const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  return[m,o,b,app?'appli installée':'dans le navigateur',innerWidth+'×'+innerHeight].filter(Boolean).join(', ').slice(0,200)};
+ const screen=()=>{const e=document.querySelector('nav [aria-current="page"],nav [aria-current="true"],nav .on,nav .active')||document.querySelector('main h1,main h2');return e?e.textContent.trim().slice(0,40):''};
+ const about=i=>[C.name+(i.version?' '+i.version:''),i.screen?'écran '+i.screen:'',i.device].filter(Boolean).join(' · ');
+ const mail=()=>'mailto:'+TO+'?subject='+encodeURIComponent('Avis sur '+C.name)+'&body='+encodeURIComponent((text.trim()||'(écris ton avis ici)').slice(0,1500)+'\n\n---\n'+about(info));
+ /* signed in, online and the table answers; if not, the form switches to e-mail */
+ const user=async()=>{const s=C.sb&&C.sb();if(!s)return null;try{const r=await wait(s.auth.getSession(),6000);if(!(r.data&&r.data.session&&r.data.session.user))return null;const q=await wait(Promise.resolve(s.from('avis').select('id').limit(1)),6000);return q.error?null:s}catch(e){return null}};
+ const shut=()=>{if(dlg&&dlg.open)dlg.close()};
+ const thanks=()=>{dlg.innerHTML='<h2 tabindex="-1">Merci !</h2><p role="status">Ton avis est bien arrivé.</p><div class="avr"><button type="button" class="avy" data-x>Fermer</button></div>';dlg.querySelector('[data-x]').onclick=shut;dlg.querySelector('[data-x]').focus()};
+ const form=signed=>{dlg.innerHTML=`<form novalidate><h2 id="avT">Donner mon avis</h2><p>${signed?'Un bug, une phrase pas claire, une envie : tout est utile.':'Ton avis partira avec ton appli e-mail.'}</p>
+<fieldset><legend>C’est plutôt</legend>${KINDS.map(k=>`<label class="avk"><input type="radio" name="avk" value="${k[0]}" ${kind===k[0]?'checked':''}><span>${k[1]}</span></label>`).join('')}</fieldset>
+<label class="avl" for="avX" style="margin-top:14px">Ton message</label><textarea id="avX" maxlength="4000" placeholder="Ce que tu faisais, ce que tu attendais…">${esc(text)}</textarea>
+<div class="ave" role="alert"></div><p style="font-size:13px">Envoyé avec : ${esc(about(info))}.</p>
+<div class="avr"><button type="button" class="avn" data-x>Annuler</button>${signed?'<button type="submit" class="avy">Envoyer</button>':`<a class="avy" data-m href="${esc(mail())}">Écrire l’e-mail</a>`}</div></form>`;
+  const f=dlg.querySelector('form'),x=f.querySelector('textarea'),er=f.querySelector('.ave'),ml=()=>{const a=f.querySelector('[data-m]');if(a)a.href=mail()};
+  x.oninput=()=>{text=x.value;ml()};f.onchange=e=>{if(e.target.name==='avk')kind=e.target.value};f.querySelector('[data-x]').onclick=shut;
+  f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();const b=f.querySelector('.avy');if(b.disabled||!signed)return;if(!text.trim()){er.textContent='Écris ton message d’abord.';x.focus();return}
+   b.disabled=true;b.textContent='Envoi…';er.textContent='';
+   try{const s=await user();if(!s)throw Error('session');const r=await wait(Promise.resolve(s.from('avis').insert({app:C.app,version:info.version||null,appareil:info.device||null,ecran:info.screen||null,genre:kind||'autre',texte:text.trim()})),15000);if(r.error)throw r.error;text='';kind='';if(dlg.contains(f))thanks()}
+   catch(z){if(!dlg.contains(f))return;b.disabled=false;b.textContent='Réessayer';er.innerHTML='L’envoi n’a pas marché. Ton texte est gardé : réessaie, ou <a data-m style="color:inherit">envoie-le par e-mail</a>.';ml()}};
+  };
+ const open=async()=>{if(dlg&&dlg.open)return;const at=screen();if(!dlg){dlg=document.createElement('dialog');dlg.className='asav';dlg.setAttribute('aria-label','Donner mon avis');['keydown','keyup','click','submit','change','input'].forEach(t=>dlg.addEventListener(t,e=>{if(t==='click'&&e.target===dlg)shut();e.stopPropagation()}));document.body.appendChild(dlg)}
+  dlg.innerHTML='<h2>Donner mon avis</h2><p>Un instant…</p>';dlg.showModal();
+  const[v,d,s]=await Promise.all([version(),device(),user()]);info={version:v,device:d,screen:at};if(dlg.open)form(!!s)};
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avis]');if(!b)return;e.preventDefault();open()});
+})();
+/*END-AS-AVIS*/</script>
 <script>window.AS_INSTALL={name:'AS Coaching',key:'coaching',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
    Shows "Installer" where the browser allows it (Android, Chrome, Edge) and the steps on iPhone/iPad.
