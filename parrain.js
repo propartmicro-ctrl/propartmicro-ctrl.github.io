@@ -30,7 +30,7 @@ const PAR=(()=>{
   ${E.filleul?`<p style="margin:0;font-size:14px">${E.par?esc(E.par)+' t’a fait':'Un ami t’a fait'} découvrir AS Coaching. <button type="button" class="lnk" data-p="cut" style="font-size:14px">Retirer ce lien</button></p>`:''}</div>`};
  /* code of the person, created the first time it is needed; '' when it cannot be read */
  const mine=async()=>{if(!E||!USER||uid!==USER.id)return'';if(!E.code)try{const me=uid,c=await rpc('parrain_code');if(uid!==me)return'';E.code=c}catch(e){return''}return E.code};
- const share=async()=>{const c=await mine();if(!c)return toast('Impossible pour le moment, réessaie');GRP.link(c)};
+ const share=async()=>{const c=await mine();if(!c)return toast('Impossible pour le moment, réessaie');AS_USE('invite');GRP.link(c)};
  const answer=async(yes,c)=>{try{await rpc('parrain_repondre',{p_code:c||null,p_oui:yes})}catch(e){return toast('Impossible pour le moment, réessaie')}
   if(c&&!yes)ls('asc_par_non',USER.id+'|'+c);if(!yes&&!c&&code())ls('asc_par_non',USER.id+'|'+code());ls(LSP,null);inv=null;toast(yes?'C’est noté, merci !':c?'Invitation refusée':'Lien retiré');await load()};
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b||!USER)return;b.disabled=true;const p=b.dataset.p;

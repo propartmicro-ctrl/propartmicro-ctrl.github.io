@@ -13,6 +13,7 @@
 <script src="jour.js"></script>
 <script src="groupes.js"></script>
 <script src="parrain.js"></script>
+<script src="bord.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 /* AS Coaching portal: shared identity (ink #0e0f12 top, #f6f7fa ground, white cards r18, Archivo titles, Inter text) */
@@ -55,8 +56,8 @@ button{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:#c4c8d2}
 .legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .sec{padding:0 14px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 4px 8px}
-.sh h2{font-size:18px;font-weight:800}.sh span{font-size:13px;color:var(--mut)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:18px 4px 8px}
+.sh h2{font-size:18px;font-weight:800}.sh span{font-size:13px;color:var(--mut);white-space:nowrap}
 .card{background:var(--card);border-radius:18px;padding:12px 14px}
 .boss .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .boss .nm{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:15px}
@@ -91,6 +92,13 @@ nav button[aria-current]{color:var(--ink);font-weight:700}
 .hd .t1{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.bdk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bdk.t{grid-template-columns:repeat(3,1fr)}.bdk+.card,.bdl+.card{margin-top:10px}.bdn{font:900 28px/1.1 Archivo,sans-serif;font-stretch:112%}.bdk.t .bdn{font-size:22px}.bdt{font-size:14px;line-height:1.3;margin-top:4px}.bds{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.bdp{display:flex;gap:6px;margin:12px 0}.bdp button{flex:1;min-height:44px;border:1px solid #c9cdd8;border-radius:99px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}.bdp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bdl{display:flex;flex-direction:column;gap:14px}.bdi{display:flex;gap:12px;align-items:flex-start}.bdi img{width:36px;height:36px;border-radius:10px;flex:none}.bdi>div{flex:1;min-width:0}
+.bdh{display:flex;justify-content:space-between;gap:10px;font-size:15px}.bdh b{font-weight:600}.bdh>span{white-space:nowrap;color:var(--mut);font-size:14px}.bdb{height:8px;margin-top:5px;background:#eceef3;border-radius:4px;overflow:hidden}.bdb i{display:block;height:100%;background:#2546ff;border-radius:0 4px 4px 0}
+.card .bdr{margin:0;color:var(--ink)}.bdg{position:relative;display:flex;height:120px;margin-top:12px;padding-left:24px;border-bottom:1px solid #c9cdd8;border-top:1px solid var(--line)}.bdm{position:absolute;left:0;top:-1px;font-size:12px;color:var(--mut)}.bdc{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center}.bdc i{width:calc(100% - 2px);max-width:24px;background:#2546ff;border-radius:4px 4px 0 0}.bdc.on{background:#eceef3}.bdx{display:flex;justify-content:space-between;padding-left:24px;font-size:12px;color:var(--mut);margin-top:4px}
+.bdd summary{cursor:pointer;min-height:44px;font-size:14px;list-style-position:inside}.bdl .bdd summary{list-style:none}.bdl .bdd summary::-webkit-details-marker{display:none}.bdl .bdd .bds::after{content:' · voir par appli';color:#2546ff}.bdl .bdd[open] .bds::after{content:''}.bdd ul,.bdu{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}.bdu li{margin:5px 0}.card:not(.bdl)>.bdd{margin-top:8px}.card:not(.bdl)>.bdd>summary{display:list-item;padding-top:11px}.bdd table{width:100%;border-collapse:collapse;font-size:14px}.bdd th{text-align:left;font-weight:600}.bdd td,.bdd th{padding:5px 0;border-top:1px solid var(--line)}.bdd td:last-child,.bdd th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bdq{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding-top:10px;font-size:15px}.bdq input{width:22px;height:22px;margin:0;flex:none}.bdq small{display:block;font-size:14px;color:var(--mut);margin-top:2px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.bar>div{transition:none}.sk{animation:none}}
 </style>
 </head>
@@ -274,15 +282,16 @@ function vProg(){const tot=EV.reduce((a,e)=>a+(+e.xp||0),0),lv=lvOf(tot),hi=75*l
 const vProf=()=>top1('Profil',esc(USER&&USER.email||''))+`<main class="wrap"><div class="sec" style="padding-top:14px"><div class="card prof"><div><b>${esc(NM||'Ton compte')}</b><p style="margin:2px 0 0;font-size:14px">Un seul compte pour toutes les applis AS : connecte-toi une fois ici, tu l’es partout.</p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap">${window.asInstallable&&asInstallable()?'<button class="bg" type="button" onclick="asInstall()">Installer l’appli</button>':''}<button class="bg" type="button" data-rf="1">Actualiser</button><button class="bg" type="button" id="out">Se déconnecter</button></div></div>
  ${PAR.prof()}
- <div class="card prof" style="margin-top:10px"><div><b>Ton avis</b><p style="margin:2px 0 0;font-size:14px">Un bug, une idée, une phrase pas claire : dis-le en deux lignes. Le bouton est aussi en haut de chaque appli.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" data-avis>Donner mon avis</button>${AV?`<button class="bg" type="button" data-v="avis">Avis reçus${AVN?` (${AVN} nouveau${AVN>1?'x':''})`:''}</button>`:''}</div></div>
+ <div class="card prof" style="margin-top:10px"><div><b>Ton avis</b><p style="margin:2px 0 0;font-size:14px">Un bug, une idée, une phrase pas claire : dis-le en deux lignes. Le bouton est aussi en haut de chaque appli.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" data-avis>Donner mon avis</button>${AV?`<button class="bg" type="button" data-v="avis">Avis reçus${AVN?` (${AVN} nouveau${AVN>1?'x':''})`:''}</button><button class="bg" type="button" data-v="bord">Tableau de bord</button>`:''}</div></div>
  <div class="card" style="margin-top:10px">${ASHR.row('bg','Teste-la ici. Elle se connecte ensuite dans chaque appli.')}</div>
  <div class="card prof" style="margin-top:10px"><div><b>Tes données</b><p style="margin:2px 0 0;font-size:14px">Elles sont privées et rattachées à ton compte, pour toutes les applis AS. <a href="confidentialite.html" style="color:inherit">Confidentialité</a></p></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="dl">Télécharger mes données</button><button class="bg" type="button" id="npO">Changer de mot de passe</button></div>
+ ${BORD.choice()}
  <button class="lnk" type="button" id="del" style="color:#b3261e;text-align:left" aria-expanded="${DEL}">Supprimer mon compte</button>
  ${DEL?`<form id="delF"><p style="margin:0">Ton compte et toutes tes données seront effacés <b style="color:var(--ink)">dans toutes les applis AS</b> : séances, plans, réglages, badges, groupes, défis et parrainage. C’est définitif, personne ne pourra les retrouver.</p>
  <label for="delT" style="display:block;font-size:14px;font-weight:600;margin-top:12px">Écris SUPPRIMER pour confirmer</label><input id="delT" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:4px;font-size:16px">
  <div class="msg" id="delM" role="alert"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bg" type="button" id="delN">Annuler</button><button class="bg" type="submit" id="delY" disabled style="border-color:#b3261e;color:#b3261e">Supprimer définitivement</button></div></form>`:''}</div>
- <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.23d</p></div></main>`;
+ <p style="text-align:center;font-size:12px;color:var(--mut);margin:22px 0 8px">AS Coaching · version 2026.12.24</p></div></main>`;
 /* ---------- account: new password, copy of the data, deletion ---------- */
 let RECOV=false,DEL=false;
 const showNew=()=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><div class="wrap"><div class="logo">${LOGO}</div></div></header>
@@ -292,9 +301,9 @@ const showNew=()=>{$('nav').hidden=true;$('app').innerHTML=`<header class="hd"><
  const end=()=>{RECOV=false;render()};$('npN').onclick=end;
  $('npf').onsubmit=async e=>{e.preventDefault();$('npB').disabled=true;$('msg').textContent='';
   try{const{error}=await sb.auth.updateUser({password:$('np').value});if(error)throw error;end();toast('Mot de passe enregistré')}catch(x){if($('npB')){$('npB').disabled=false;$('msg').textContent=frErr(x)}}}};
-const TABS=['profiles','runs','as_events',...['lift','bike','swim','multi','hybrid','mobility','cross','fuel','mind','fit'].map(k=>'as_'+k+'_profils'),'league_members','league_stats','group_shares','defis','defi_members','avis','parrains','parrainages'];
+const TABS=['profiles','runs','as_events',...['lift','bike','swim','multi','hybrid','mobility','cross','fuel','mind','fit'].map(k=>'as_'+k+'_profils'),'league_members','league_stats','group_shares','defis','defi_members','avis','parrains','parrainages'];/* usages: added once the database has them */
 const saveData=async()=>{const b=$('dl'),uid=USER.id;b.disabled=true;try{const out={compte:{email:USER.email,cree:USER.created_at},exporte:new Date().toISOString()};
-  for(const t of TABS){const l=out[t]=[];for(let i=0;;i+=1000){let q=sb.from(t).select('*').eq(t==='profiles'?'id':t==='defis'?'owner':'user_id',uid);if(t==='runs'||t==='as_events')q=q.order('id').order(t==='runs'?'date':'app');const{data,error}=await q.range(i,i+999);if(error)throw error;l.push(...data||[]);if((data||[]).length<1000)break}}
+  for(const t of [...TABS,...(BORD.known()?['usages','usages_refus']:[])]){const l=out[t]=[];for(let i=0;;i+=1000){let q=sb.from(t).select('*').eq(t==='profiles'?'id':t==='defis'?'owner':'user_id',uid);if(t==='runs'||t==='as_events')q=q.order('id').order(t==='runs'?'date':'app');const{data,error}=await q.range(i,i+999);if(error)throw error;l.push(...data||[]);if((data||[]).length<1000)break}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='as-coaching-mes-donnees.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('Fichier prêt')}
  catch(e){toast('Téléchargement impossible, réessaie')}finally{b.disabled=false}};
 /* every AS app shares this browser storage: whatever belongs to the deleted account goes, saves made without an account stay */
@@ -302,13 +311,13 @@ const wipe=uid=>{try{Object.keys(localStorage).forEach(k=>{if(k.includes(uid)||(
  try{indexedDB.deleteDatabase('as_bike')}catch(e){}};
 const delAcc=async()=>{const uid=USER.id;$('delY').disabled=true;$('delM').textContent='';
  try{const{error}=await sb.rpc('delete_my_account');if(error)throw error}catch(e){if($('delM')){$('delM').textContent='Suppression impossible : '+(navigator.onLine===false?'tu es hors ligne.':'réessaie dans un instant.');$('delY').disabled=false}return}
- DEL=false;try{await sb.auth.signOut({scope:'local'})}catch(e){}wipe(uid);USER=null;EV=[];NM='';DATA={};V='jour';GRP.reset();PAR.reset();showAuth();toast('Compte et données supprimés')};
+ DEL=false;try{await sb.auth.signOut({scope:'local'})}catch(e){}wipe(uid);USER=null;EV=[];NM='';DATA={};V='jour';GRP.reset();PAR.reset();BORD.reset();showAuth();toast('Compte et données supprimés')};
 const frErr=e=>{const m=String(e&&e.message||'').toLowerCase();return/invalid login/.test(m)?'E-mail ou mot de passe incorrect.':/not confirmed/.test(m)?'Confirme d’abord ton adresse avec le lien reçu par e-mail.':/already registered/.test(m)?'Un compte existe déjà avec cet e-mail.':/different from the old/.test(m)?'Choisis un mot de passe différent de l’ancien.':/password/.test(m)?'Mot de passe trop faible : 8 caractères minimum.':/not authorized|sending/.test(m)?'L’e-mail n’a pas pu être envoyé. Réessaie plus tard.':/rate|security purposes/.test(m)?'Trop de tentatives. Attends un peu, puis réessaie.':/fetch|network|load failed/.test(m)?'Connexion impossible, vérifie ton réseau.':'Impossible pour le moment, réessaie.'};
 const render=()=>{if(!USER)return;if(RECOV){if(!$('npf'))showNew();return}const t=today();if(LAST!==t){if(SEL===LAST){SEL=t;WM=monday(t)}LAST=t}
  const f=document.activeElement,at=f&&$('app').contains(f)?['d','w','q'].map(k=>f.dataset[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean):'';
- $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():V==='grp'?GRP.view():V==='quiz'?vQuiz():V==='avis'&&AV?vAvis():vJour();
+ $('app').innerHTML=V==='apps'?vApps():V==='prog'?vProg():V==='prof'?vProf():V==='grp'?GRP.view():V==='quiz'?vQuiz():V==='avis'&&AV?vAvis():V==='bord'&&AV?BORD.view():vJour();
  if($('avC'))$('avC').onclick=async()=>{const t=AV.map(a=>`[${String(a.created_at).slice(0,16).replace('T',' ')}] ${avApp(a).n}, ${KN[a.genre]||'Avis'}, ${a.nom||'sans nom'}\n${a.texte}\n(${avLine(a)})`).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Copié')}catch(e){toast('Copie impossible')}};
- ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({quiz:'apps',avis:'prof'}[V]||V)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ASHR.paint();$('nav').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({quiz:'apps',avis:'prof',bord:'prof'}[V]||V)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(at){const e=$('app').querySelector(at);e&&e.focus({preventScroll:true})}
  if($('out'))$('out').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(CACHE)}catch(e){}location.reload()};
  if($('dl')){$('dl').onclick=saveData;$('npO').onclick=()=>{RECOV=true;render()};$('del').onclick=()=>{DEL=!DEL;render();if(DEL)$('delT').focus()}}
@@ -347,11 +356,11 @@ const showAuth=(mode='in',note='')=>{$('nav').hidden=true;const up=mode==='up',l
    else if(up&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length)$('msg').textContent='Un compte existe déjà avec cet e-mail.';
    else if(up&&!r.data.session)good('Compte créé. Clique sur le lien reçu par e-mail pour l’activer.')}
   catch(x){if($('msg'))$('msg').textContent=frErr(x)}finally{if($('fB'))$('fB').disabled=false}}};
-const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;AV=null;AVN=0;Q=null;QN=0;loadAv();PAR.load();
+const enter=u=>{if(USER&&USER.id===u.id)return;USER=u;EV=[];NM='';DATA={};LOADED=0;STATE='load';MISS=[];AT=0;AV=null;AVN=0;Q=null;QN=0;loadAv();PAR.load();BORD.reset();BORD.mine();
  try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c&&c.u===u.id){EV=c.EV||[];NM=c.NM||'';if(c.DATA){const id=u.id;JOUR.ready(c.DATA,()=>render()).then(()=>{if(USER&&USER.id===id&&!LOADED){DATA=c.DATA;LOADED=1;render()}})}}}catch(e){}render();load();if(V==='grp')GRP.load()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-w],[data-rf],[data-q]');if(!b||!USER)return;const x=b.dataset;
  if(x.q)qTap(x.q);
- else if(x.v){V=x.v;if(V==='avis'){AVN=0;try{if(AV&&AV[0])localStorage.setItem(AVK,AV[0].id)}catch(e){}}if(V==='jour'){SEL=today();WM=monday(SEL)}render();scrollTo(0,0);if(V==='grp'&&GRP.stale())GRP.load();if(V==='prof')PAR.load()}
+ else if(x.v){V=x.v;if(V==='avis'){AVN=0;try{if(AV&&AV[0])localStorage.setItem(AVK,AV[0].id)}catch(e){}}if(V==='jour'){SEL=today();WM=monday(SEL)}render();scrollTo(0,0);if(V==='grp'&&GRP.stale())GRP.load();if(V==='prof')PAR.load();if(V==='bord'&&BORD.stale())BORD.load()}
  else if(x.d){SEL=x.d;WM=monday(SEL);render()}
  else if(x.w){WM=JOUR.addD(WM,7*x.w);SEL=WM===monday(today())?today():WM;render()}
  else load(true)});
@@ -429,6 +438,32 @@ window.AS_AVIS={app:'portail',name:'AS Coaching',cache:'as-coaching-',sb:()=>sb}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avis]');if(!b)return;e.preventDefault();open()});
 })();
 /*END-AS-AVIS*/</script>
+<script>/*AS-USAGE*/
+window.AS_USAGE={app:'portail',sb:()=>sb};
+/* AS Coaching · usage count, shared by every AS app (same code everywhere: edit as-usage.js, then run patch_usage.py).
+   Usage: window.AS_USAGE={app, sb} before this code, then AS_USE('plan') where something happens. Openings are counted here.
+   Signed in only. Sends the app and the action, never their content. Nothing is written on the device.
+   The database (portal repo, supabase/usages.sql) adds up per day and answers false when the person refused. */
+(function(){
+ const C=window.AS_USAGE,Q=[];let who='',off='',busy=false,hid=0,box=null;
+ const flush=async()=>{if(busy||!Q.length||!box)return;busy=true;
+  try{const r=await box.auth.getSession(),u=r.data&&r.data.session&&r.data.session.user;
+   if(!u||u.id===off)Q.length=0;
+   while(Q.length){const a=Q[0],{data,error,status}=await box.rpc('usage_ajout',{p_app:C.app,p_action:a});
+    if(error&&(navigator.onLine===false||!status))break; /* no network: kept until it is back, or the page is closed */
+    if(error||data===false){off=u.id;Q.length=0}else if(Q[0]===a)Q.shift()}}
+  catch(e){}finally{busy=false}};
+ window.AS_USE=a=>{if(Q.length<40)Q.push(a);flush()};
+ const enter=u=>{if(u===who)return;Q.length=0;who=u;if(u)setTimeout(()=>AS_USE('ouvre'),0)};
+ /* some apps create their client a little later */
+ let n=0;const wait=()=>{box=C.sb&&C.sb()||null;if(!box){if(n++<60)setTimeout(wait,1000);return}
+  box.auth.onAuthStateChange((e,s)=>{enter(s&&s.user?s.user.id:'')})};
+ wait();
+ addEventListener('online',flush);
+ /* an installed app stays open for days: back after half an hour is a new opening */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>18e5&&who){hid=0;AS_USE('ouvre')}else flush()});
+})();
+/*END-AS-USAGE*/</script>
 <script>window.AS_INSTALL={name:'AS Coaching',key:'coaching',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
    Shows "Installer" where the browser allows it (Android, Chrome, Edge) and the steps on iPhone/iPad.

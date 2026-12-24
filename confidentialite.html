@@ -29,8 +29,8 @@ a{color:#2546ff}.mut{color:var(--mut);font-size:14px;margin:14px 4px 0}
 <header><div class="wrap"><a href="./">‹ AS Coaching</a><h1>Confidentialité</h1><p>Ce que tes applis AS enregistrent, pourquoi, et comment tout récupérer ou tout effacer.</p></div></header>
 <main class="wrap">
 <section><h2>L’essentiel</h2><ul>
-<li>Tes données servent à faire fonctionner tes applis, et à rien d’autre.</li>
-<li>Elles ne sont ni vendues, ni utilisées pour de la publicité. Il n’y a pas d’outil de mesure d’audience.</li>
+<li>Tes données servent à faire fonctionner tes applis. Un simple comptage aide aussi à les améliorer, et tu peux le refuser.</li>
+<li>Elles ne sont ni vendues, ni utilisées pour de la publicité. Aucun outil de mesure d’audience extérieur n’est utilisé.</li>
 <li>Les autres utilisateurs ne voient pas tes données, sauf ce que tu acceptes de partager dans un groupe, un défi ou une invitation.</li>
 <li>Tu peux tout télécharger ou tout supprimer toi-même, dans <a href="./?profil">ton profil</a>.</li></ul></section>
 <section><h2>Ce qui est enregistré</h2><ul>
@@ -39,12 +39,14 @@ a{color:#2546ff}.mut{color:var(--mut);font-size:14px;margin:14px 4px 0}
 <li><b>Tes séances</b> : date, durée, distance, allure, puissance, exercices, charges, effort ressenti, badges.</li>
 <li><b>Des données de santé</b>, seulement si tu les saisis ou si tu connectes un capteur : fréquence cardiaque, poids, zones sensibles à ménager, aliments que tu évites, pertes en eau à l’effort, moral et carnet d’AS Mind, et pour ta position sur le vélo : souplesse, gênes ou douleurs, confort noté après tes sorties.</li>
 <li><b>Tes avis</b>, seulement si tu en envoies avec le bouton « Avis » : ton message, l’appli, sa version, l’écran affiché, le modèle de ton appareil, son navigateur et la taille de son écran.</li>
+<li id="comptage"><b>Le comptage de ton utilisation</b>, si tu es connecté et sauf refus : pour chaque jour, les applis ouvertes et le nombre de fois où tu as utilisé une fonction (plan enregistré, séance lancée, gardée ou notée, fichier de montre importé, bilan rouvert, analyse ou essai AS Fit, groupe, défi, parrainage). Jamais leur contenu : ni cœur, ni poids, ni parcours, ni réponses d’AS Mind. Rien n’est ajouté sur ton appareil pour cela.</li>
 <li><b>Le parrainage</b>, seulement si tu invites quelqu’un ou si tu réponds à une invitation : ton code d’invitation, le nombre d’amis qui ont commencé, et, si tu as été invité, le code reçu, ta réponse et le jour où ta première séance a été comptée.</li>
 <li><b>Ton parcours</b> dans AS Run et AS Bike, seulement si tu utilises le suivi GPS d’AS Run ou si tu importes un fichier de montre. Le tracé est simplifié, et tu peux l’effacer dans le bilan de chaque sortie sans perdre les chiffres.</li></ul>
 <p>Les vidéos d’AS Fit sont analysées sur ton appareil et ne sont jamais envoyées. Seuls les angles mesurés sont gardés. Pour savoir si un réglage t’aide, AS Fit relit tes sorties d’AS Bike dans ton compte.</p>
 <p>Une copie reste aussi sur ton appareil, pour que les applis s’ouvrent sans réseau. Sans compte, tes données restent uniquement sur cet appareil.</p></section>
 <section><h2>Pourquoi, et avec quel accord</h2>
 <p>Le compte et les séances sont nécessaires pour te donner un plan et garder ta progression. Les données de santé sont enregistrées avec ton accord, que tu donnes en créant ton compte. Elles sont facultatives : les applis marchent sans, avec des conseils moins précis.</p>
+<p>Le comptage de l’utilisation sert à savoir quelles applis et quelles fonctions sont utiles, et où les gens s’arrêtent. Il repose sur l’intérêt légitime d’AS Coaching à améliorer ses applis. Tu peux le refuser quand tu veux, sans aucune conséquence : décoche « Compter mon utilisation » dans <a href="./?profil">ton profil</a>. Ce qui avait été compté est alors effacé.</p>
 <p>Tu peux retirer ton accord à tout moment en supprimant ton compte. Il faut avoir au moins 15 ans pour en créer un.</p></section>
 <section><h2>Qui peut les voir</h2><ul>
 <li><b>Toi</b>, une fois connecté.</li>
@@ -52,16 +54,16 @@ a{color:#2546ff}.mut{color:var(--mut);font-size:14px;margin:14px 4px 0}
 <li><b>Les participants à tes défis</b> : ton prénom ou pseudo et ton total pour le défi (séances, jours, kilomètres ou heures), depuis son premier jour.</li>
 <li><b>Avec le parrainage</b> : la personne qui ouvre ton lien d’invitation voit ton prénom. Celle qui t’a invité voit seulement combien d’amis se sont inscrits et combien ont commencé, jamais ton nom, ton e-mail, ton sport ou tes séances. Si elle n’a invité que toi, elle peut deviner qu’il s’agit de toi.</li>
 <li>Jamais visibles dans un groupe ou un défi : ton cœur, ton poids, tes allures, tes parcours, ton ressenti, ni ce que tu fais dans AS Mind, AS Fuel et AS Fit.</li>
-<li><b>Le créateur d’AS Coaching</b>, qui a un accès technique à la base pour la faire fonctionner et la dépanner. Il lit les avis que tu envoies, avec ton prénom et ton e-mail, pour corriger les applis et te répondre.</li>
+<li><b>Le créateur d’AS Coaching</b>, qui a un accès technique à la base pour la faire fonctionner et la dépanner. Il lit les avis que tu envoies, avec ton prénom et ton e-mail, pour corriger les applis et te répondre. Son tableau de bord n’affiche que des totaux, sans nom : inscrits, personnes actives, applis et fonctions utilisées, nombre de séances. Tant que les utilisateurs sont peu nombreux, il peut parfois deviner de qui il s’agit.</li>
 <li><b>Les prestataires techniques</b> : Supabase garde les comptes et les données, sur des serveurs en Irlande. GitHub héberge les pages. Chaque nuit, une copie de secours de la base est aussi faite et vérifiée sur les serveurs de GitHub, puis gardée chiffrée dans un espace privé. Google (polices et modèle d’analyse vidéo) et jsDelivr fournissent des fichiers aux applis. Les e-mails d’inscription et de mot de passe oublié partent d’une adresse Gmail : Google traite donc aussi ton adresse e-mail. Google et jsDelivr ne reçoivent pas tes données d’entraînement. Comme GitHub, ils voient l’adresse IP de ton appareil, comme tout site visité. Certaines de ces entreprises sont américaines.</li>
 <li><b>OpenStreetMap</b>, seulement si tu touches « Afficher le fond de carte » dans un bilan : ce service britannique reçoit alors l’adresse IP de ton appareil et la zone affichée, qui peut correspondre à ton quartier. Il ne reçoit ni ton tracé, ni ton compte.</li></ul></section>
 <section><h2>Combien de temps</h2>
-<p>Tes données sont gardées tant que ton compte existe. Quand tu le supprimes, elles sont effacées de la base dans toutes les applis AS, avis compris, sans retour possible. Quand tu quittes un groupe ou un défi, les autres ne voient plus tes résultats. Tu peux retirer le lien avec la personne qui t’a invité, dans ton profil. Si tu avais déjà fait ta première séance, elle garde un ami dans son total, sans rien qui te désigne. Elles restent au plus 30 jours dans les copies de secours chiffrées, qui ne servent qu’à réparer la base après une panne, puis disparaissent. Un avis envoyé par e-mail reste dans la boîte de réception : demande son effacement à l’adresse ci-dessous.</p></section>
+<p>Tes données sont gardées tant que ton compte existe. Quand tu le supprimes, elles sont effacées de la base dans toutes les applis AS, avis compris, sans retour possible. Quand tu quittes un groupe ou un défi, les autres ne voient plus tes résultats. Tu peux retirer le lien avec la personne qui t’a invité, dans ton profil. Si tu avais déjà fait ta première séance, elle garde un ami dans son total, sans rien qui te désigne. Elles restent au plus 30 jours dans les copies de secours chiffrées, qui ne servent qu’à réparer la base après une panne, puis disparaissent. Le comptage de ton utilisation est effacé au bout de 13 mois. Un avis envoyé par e-mail reste dans la boîte de réception : demande son effacement à l’adresse ci-dessous.</p></section>
 <section id="droits"><h2>Tes droits</h2>
 <p>Tu peux consulter, corriger, récupérer ou effacer tes données, et limiter leur utilisation. Le plus rapide est de le faire dans <a href="./?profil">ton profil</a> : « Télécharger mes données » et « Supprimer mon compte ».</p>
 <p>Le responsable de tes données est <b>AS Coaching</b>. Pour toute question, écris à <a href="mailto:asfullcoaching@gmail.com">asfullcoaching@gmail.com</a>.</p>
 <p>Si la réponse ne te convient pas, tu peux t’adresser à la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p></section>
-<p class="mut">Mise à jour : 23 décembre 2026. AS Coaching est en phase de test gratuit.</p>
+<p class="mut">Mise à jour : 24 décembre 2026. AS Coaching est en phase de test gratuit.</p>
 </main>
 </body>
 </html>
